@@ -75,6 +75,7 @@ button.pri{background:var(--red);color:#fff;border-color:var(--red)}
 .steps i.on{background:var(--c)}
 .steps i.now{outline:2px solid var(--ink);outline-offset:-1px}
 .cnt{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;font-size:12px;color:var(--mut);text-align:center}
+.vol input[type=range]{flex:1 1 120px;accent-color:var(--red);height:44px}
 .legend{font-size:14px;color:var(--mut);margin-top:12px}
 /* lower */
 .lower .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px}
@@ -150,6 +151,10 @@ button.pri{background:var(--red);color:#fff;border-color:var(--red)}
     <label class="tg"><input type="checkbox" id="cClick" checked> Метроном</label>
     <label class="tg"><input type="checkbox" id="cCount" checked> Отсчёт 4 удара</label>
     <label class="tg"><input type="checkbox" id="cMute"> Только метроном</label>
+   </div>
+   <div class="ctl vol">
+    <label class="tg" for="vDrum">Громкость барабанов</label><input type="range" id="vDrum" min="0" max="100" value="85">
+    <label class="tg" for="vClick">Громкость метронома</label><input type="range" id="vClick" min="0" max="100" value="35">
    </div>
    <div class="bars" id="pBars"></div>
    <p class="legend">Каждая клетка это шестнадцатая. Счёт: <b>1 и 2 и 3 и 4 и</b> приходится на первую, третью, пятую клетку и так далее. Включи «Только метроном», когда бит уже в руках, и играй только по клику.</p>
@@ -296,10 +301,11 @@ $("pad").innerHTML=PAD.flat().map(k=>k?`<div data-k="${k}" style="background:var
 
 /* audio */
 let ac=null,noise=null;
-function ctx(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=b}return ac}
+let drumBus=null,clickBus=null;
+function ctx(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const comp=ac.createDynamicsCompressor();comp.threshold.value=-10;comp.knee.value=6;comp.ratio.value=4;comp.connect(ac.destination);drumBus=ac.createGain();drumBus.connect(comp);clickBus=ac.createGain();clickBus.connect(ac.destination);applyVol();const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=b}return ac}
 function env(g,t,a,dur){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(a,t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+dur)}
-function nz(t,dur,a,type,freq){const s=ac.createBufferSource();s.buffer=noise;const f=ac.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=ac.createGain();env(g,t,a,dur);s.connect(f).connect(g).connect(ac.destination);s.start(t);s.stop(t+dur+.05)}
-function tone(t,f0,f1,dur,a,type){const o=ac.createOscillator();o.type=type||"sine";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=ac.createGain();env(g,t,a,dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.05)}
+function nz(t,dur,a,type,freq,dest){const s=ac.createBufferSource();s.buffer=noise;const f=ac.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=ac.createGain();env(g,t,a,dur);s.connect(f).connect(g).connect(dest||drumBus);s.start(t);s.stop(t+dur+.05)}
+function tone(t,f0,f1,dur,a,type,dest){const o=ac.createOscillator();o.type=type||"sine";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=ac.createGain();env(g,t,a,dur);o.connect(g).connect(dest||drumBus);o.start(t);o.stop(t+dur+.05)}
 const SND={
  bd:t=>tone(t,150,45,.35,1),
  sn:t=>{nz(t,.18,.5,"highpass",1500);tone(t,220,160,.1,.35)},
@@ -309,7 +315,7 @@ const SND={
  rd:t=>{nz(t,.4,.12,"bandpass",8000);tone(t,820,780,.3,.06,"triangle")},
  t1:t=>tone(t,260,180,.3,.7),t2:t=>tone(t,200,140,.32,.7),ft:t=>tone(t,130,90,.4,.8),
  cp:t=>{[0,.012,.024].forEach(o=>nz(t+o,.08,.4,"bandpass",1200))},
- click:(t,up)=>tone(t,up?1600:1100,up?1500:1000,.04,.3,"square")
+ click:(t,up)=>tone(t,up?1600:1100,up?1500:1000,.035,up?.22:.15,"triangle",clickBus)
 };
 
 /* player */
@@ -328,6 +334,10 @@ function loadPlayer(D){
   return `<div class="bar">${cap}${rows.map(k=>`<span class="lab">${NAMES[k]}</span><div class="steps" style="--c:var(--${k})">${[...p[k]].map((ch,s)=>`<i data-b="${bi}" data-s="${s}" class="${ch==="x"?"on":""}"></i>`).join("")}</div>`).join("")}</div>`;
  }).join("");
 }
+const VK="drum-vol-v1";
+try{const v=JSON.parse(localStorage.getItem(VK)||"null");if(v){$("vDrum").value=v.d;$("vClick").value=v.c}}catch(e){}
+function applyVol(){if(!drumBus)return;const d=+$("vDrum").value/100,c=+$("vClick").value/100;drumBus.gain.value=d*d*3.2;clickBus.gain.value=c*c*1.6}
+["vDrum","vClick"].forEach(id=>$(id).addEventListener("input",()=>{applyVol();try{localStorage.setItem(VK,JSON.stringify({d:+$("vDrum").value,c:+$("vClick").value}))}catch(e){}}));
 function setBpm(v){bpm=Math.max(40,Math.min(160,Math.round(v)));$("iBpm").value=bpm;$("oBpm").textContent=bpm}
 function schedule(){
  while(nextT<ac.currentTime+0.12){
@@ -380,7 +390,7 @@ $("dBlocks").addEventListener("change",e=>{
 renderAll();
 
 /* MIDI */
-const GM={36:"bd",35:"bd",38:"sn",40:"sn",37:"sn",42:"hh",44:"hh",46:"oh",49:"cr",57:"cr",51:"rd",59:"rd",48:"t1",50:"t1",45:"t2",47:"t2",41:"ft",43:"ft",39:"cp"};
+const GM={35:"bd",36:"bd",37:"sn",38:"sn",40:"sn",39:"cp",54:"cp",42:"hh",22:"hh",44:"hh",21:"hh",23:"oh",24:"oh",25:"oh",26:"oh",46:"oh",49:"cr",55:"cr",57:"cr",52:"cr",58:"cr",51:"rd",53:"rd",59:"rd",56:"rd",48:"t1",50:"t1",47:"t2",45:"t2",43:"ft",41:"ft",28:"ft",29:"ft"};
 const MK="drum-midi-map-v1";
 let MAP={};try{MAP=JSON.parse(localStorage.getItem(MK)||"{}")||{}}catch(e){MAP={}}
 let learnK=null;
