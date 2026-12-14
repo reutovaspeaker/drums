@@ -404,15 +404,26 @@ function renderLearn(){
  $("learn").innerHTML=ORDER.map(k=>{const n=Object.keys(MAP).find(x=>MAP[x]===k);return `<button type="button" data-k="${k}" style="--c:var(--${k})" class="${learnK===k?"on":""}">${NAMES[k]}${n?" · "+n:""}</button>`}).join("");
 }
 $("learn").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;learnK=learnK===b.dataset.k?null:b.dataset.k;renderLearn();if(learnK)$("mStat").textContent="Ударь по пэду для звука «"+NAMES[learnK]+"».";});
+const APP=!!window.ReactNativeWebView;
+const toApp=m=>{try{window.ReactNativeWebView.postMessage(JSON.stringify(m))}catch(e){}};
 function onMsg(ev){
  const [st,note,vel]=ev.data;if((st&0xf0)!==0x90||!vel)return;
+ handleNote(note);
+}
+function handleNote(note){
  if(learnK){for(const x of Object.keys(MAP))if(MAP[x]===learnK)delete MAP[x];MAP[note]=learnK;try{localStorage.setItem(MK,JSON.stringify(MAP))}catch(e){}$("mStat").textContent="Пэд "+note+" теперь «"+NAMES[learnK]+"».";learnK=null;renderLearn();return}
  const k=MAP[note]||GM[note];if(!k)return;
  try{ctx();if(ac.state==="suspended")ac.resume();SND[k](ac.currentTime+0.005)}catch(e){}
  flash(k,note);
 }
+window.padNote=(note,vel)=>{if(vel>0)handleNote(note)};
+window.padDevices=names=>{$("mStat").textContent=names.length?"Подключено: "+names.join(", ")+". Стучи!":"Пэд не найден. Подключи M-Vave кабелем USB‑C к iPhone."};
+if(APP){$("bMidi").textContent="Обновить подключение";document.querySelector(".midi .foot").textContent="Чтобы назначить звук: нажми название ниже, потом ударь по нужному пэду.";toApp({type:"midi-start"})}
+const unlock=()=>{try{ctx();if(ac.state==="suspended")ac.resume()}catch(e){}};
+document.addEventListener("touchstart",unlock,{passive:true});document.addEventListener("pointerdown",unlock);
 $("bMidi").addEventListener("click",async()=>{
  try{ctx();ac.resume()}catch(e){}
+ if(APP){toApp({type:"midi-start"});return}
  if(!navigator.requestMIDIAccess){$("mStat").textContent="Этот браузер не умеет MIDI. Открой страницу в Chrome или Edge.";return}
  try{
   const m=await navigator.requestMIDIAccess();
@@ -424,6 +435,7 @@ renderLearn();
 
 /* backup */
 $("bExp").addEventListener("click",()=>{
+ if(APP){toApp({type:"export",data:JSON.stringify({v:1,progress:S,midi:MAP})});return}
  const blob=new Blob([JSON.stringify({v:1,progress:S,midi:MAP},null,1)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="barabany-progress-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 });
@@ -439,7 +451,7 @@ $("fImp").addEventListener("change",async e=>{
 });
 
 /* offline */
-if("serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if(!APP&&"serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
 </script>
 </body>

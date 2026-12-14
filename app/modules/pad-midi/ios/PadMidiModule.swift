@@ -1,0 +1,113 @@
+import ExpoModulesCore
+import CoreMIDI
+
+// Принимает MIDI с любого подключённого контроллера (USB‑C или Bluetooth MIDI)
+// и отправляет в JS события onNote { note, velocity } и onDevices { names }.
+public class PadMidiModule: Module {
+  private var client = MIDIClientRef()
+  private var inputPort = MIDIPortRef()
+  private var started = false
+
+  public func definition() -> ModuleDefinition {
+    Name("PadMidi")
+
+    Events("onNote", "onDevices")
+
+    Function("start") { () -> [String] in
+      self.startIfNeeded()
+      return self.connectAllSources()
+    }
+
+    Function("devices") { () -> [String] in
+      return self.sourceNames()
+    }
+
+    OnDestroy {
+      if self.started {
+        MIDIPortDispose(self.inputPort)
+        MIDIClientDispose(self.client)
+      }
+    }
+  }
+
+  private func startIfNeeded() {
+    if started { return }
+    let status = MIDIClientCreateWithBlock("DrumsPadClient" as CFString, &client) { [weak self] notification in
+      let id = notification.pointee.messageID
+      if id == .msgSetupChanged || id == .msgObjectAdded || id == .msgObjectRemoved {
+        DispatchQueue.main.async {
+          guard let self = self else { return }
+          let names = self.connectAllSources()
+          self.sendEvent("onDevices", ["names": names])
+        }
+      }
+    }
+    guard status == noErr else { return }
+
+    let portStatus = MIDIInputPortCreateWithProtocol(
+      client, "DrumsPadInput" as CFString, ._1_0, &inputPort
+    ) { [weak self] eventList, _ in
+      self?.handle(eventList)
+    }
+    guard portStatus == noErr else { return }
+    started = true
+  }
+
+  @discardableResult
+  private func connectAllSources() -> [String] {
+    guard started else { return [] }
+    let count = MIDIGetNumberOfSources()
+    for i in 0..<count {
+      let src = MIDIGetSource(i)
+      // Повторное подключение того же источника безвредно.
+      MIDIPortConnectSource(inputPort, src, nil)
+    }
+    return sourceNames()
+  }
+
+  private func sourceNames() -> [String] {
+    var names: [String] = []
+    let count = MIDIGetNumberOfSources()
+    for i in 0..<count {
+      let src = MIDIGetSource(i)
+      var name: Unmanaged<CFString>?
+      if MIDIObjectGetStringProperty(src, kMIDIPropertyDisplayName, &name) == noErr, let n = name {
+        names.append(n.takeRetainedValue() as String)
+      }
+    }
+    return names
+  }
+
+  // Universal MIDI Packet, MIDI 1.0 channel voice (message type 0x2):
+  // [type:4][group:4][status:8][note:8][velocity:8]
+  private func handle(_ list: UnsafePointer<MIDIEventList>) {
+    for packet in list.unsafeSequence() {
+      let count = Int(packet.pointee.wordCount)
+      withUnsafeBytes(of: packet.pointee.words) { raw in
+        let words = raw.bindMemory(to: UInt32.self)
+        var i = 0
+        while i < count && i < words.count {
+          let w = words[i]
+          let type = (w >> 28) & 0xF
+          if type == 0x2 {
+            let status = (w >> 16) & 0xF0
+            let note = Int((w >> 8) & 0x7F)
+            let velocity = Int(w & 0x7F)
+            if status == 0x90 && velocity > 0 {
+              self.sendEvent("onNote", ["note": note, "velocity": velocity])
+            }
+            i += 1
+          } else {
+            // Остальные типы пакетов пропускаем по их длине.
+            switch type {
+            case 0x0, 0x1, 0x2, 0x6, 0x7: i += 1
+            case 0x3, 0x4, 0x8, 0x9, 0xA: i += 2
+            case 0xB, 0xC: i += 3
+            default: i += 4
+            }
+          }
+        }
+      }
+    }
+  }
+}
