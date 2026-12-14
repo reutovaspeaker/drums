@@ -417,8 +417,8 @@ function handleNote(note){
  flash(k,note);
 }
 window.padNote=(note,vel)=>{if(vel>0)handleNote(note)};
-window.padDevices=names=>{$("mStat").textContent=names.length?"Подключено: "+names.join(", ")+". Стучи!":"Пэд не найден. Подключи M-Vave кабелем USB‑C к iPhone."};
-if(APP){$("bMidi").textContent="Обновить подключение";document.querySelector(".midi .foot").textContent="Чтобы назначить звук: нажми название ниже, потом ударь по нужному пэду.";toApp({type:"midi-start"})}
+window.padDevices=names=>{$("mStat").textContent=names.length?"Подключено: "+names.join(", ")+". Стучи!":"Пэд не найден. Подключи M-Vave кабелем USB‑C или нажми «Подключить по Bluetooth»."};
+if(APP){const bt=document.createElement("button");bt.type="button";bt.id="bBt";bt.textContent="Подключить по Bluetooth";bt.addEventListener("click",()=>toApp({type:"midi-bt"}));$("bMidi").after(bt);$("bMidi").textContent="Обновить подключение";document.querySelector(".midi .foot").textContent="Чтобы назначить звук: нажми название ниже, потом ударь по нужному пэду.";toApp({type:"midi-start"})}
 const unlock=()=>{try{ctx();if(ac.state==="suspended")ac.resume()}catch(e){}};
 document.addEventListener("touchstart",unlock,{passive:true});document.addEventListener("pointerdown",unlock);
 $("bMidi").addEventListener("click",async()=>{

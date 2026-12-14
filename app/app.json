@@ -14,7 +14,8 @@
       "bundleIdentifier": "com.reutovaspeaker.barabany",
       "supportsTablet": true,
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSBluetoothAlwaysUsageDescription": "Нужно, чтобы подключать MIDI-пэд по Bluetooth."
       }
     },
     "plugins": [

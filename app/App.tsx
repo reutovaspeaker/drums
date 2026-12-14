@@ -49,6 +49,8 @@ export default function App() {
     }
     if (msg.type === 'midi-start') {
       sendDevices(PadMidi ? PadMidi.start() : []);
+    } else if (msg.type === 'midi-bt') {
+      PadMidi?.showBluetooth().catch(() => {});
     } else if (msg.type === 'export' && typeof msg.data === 'string') {
       Share.share({ message: msg.data, title: 'Прогресс по барабанам' }).catch(() => {});
     }

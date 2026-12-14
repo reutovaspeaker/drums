@@ -5,6 +5,7 @@ import { PadMidiModuleEvents } from './PadMidi.types';
 declare class PadMidiModule extends NativeModule<PadMidiModuleEvents> {
   start(): string[];
   devices(): string[];
+  showBluetooth(): Promise<void>;
 }
 
 // null в Expo Go и на платформах без модуля.

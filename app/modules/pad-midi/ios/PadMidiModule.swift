@@ -1,5 +1,7 @@
 import ExpoModulesCore
 import CoreMIDI
+import CoreAudioKit
+import UIKit
 
 // Принимает MIDI с любого подключённого контроллера (USB‑C или Bluetooth MIDI)
 // и отправляет в JS события onNote { note, velocity } и onDevices { names }.
@@ -7,6 +9,7 @@ public class PadMidiModule: Module {
   private var client = MIDIClientRef()
   private var inputPort = MIDIPortRef()
   private var started = false
+  private var btCloser: BluetoothCloser?
 
   public func definition() -> ModuleDefinition {
     Name("PadMidi")
@@ -21,6 +24,31 @@ public class PadMidiModule: Module {
     Function("devices") { () -> [String] in
       return self.sourceNames()
     }
+
+    // Стандартный экран iOS для поиска и подключения Bluetooth MIDI-устройств.
+    AsyncFunction("showBluetooth") { (promise: Promise) in
+      self.startIfNeeded()
+      guard let top = self.appContext?.utilities?.currentViewController() else {
+        promise.reject("NO_VC", "Не найден экран для показа окна Bluetooth")
+        return
+      }
+      let bt = CABTMIDICentralViewController()
+      bt.title = "Пэд по Bluetooth"
+      let nav = UINavigationController(rootViewController: bt)
+      let closer = BluetoothCloser { [weak self, weak nav] in
+        nav?.dismiss(animated: true) {
+          guard let self = self else { return }
+          let names = self.connectAllSources()
+          self.sendEvent("onDevices", ["names": names])
+        }
+      }
+      self.btCloser = closer
+      bt.navigationItem.rightBarButtonItem = UIBarButtonItem(
+        barButtonSystemItem: .done, target: closer, action: #selector(BluetoothCloser.close)
+      )
+      top.present(nav, animated: true)
+      promise.resolve(nil)
+    }.runOnQueue(.main)
 
     OnDestroy {
       if self.started {
@@ -110,4 +138,10 @@ public class PadMidiModule: Module {
       }
     }
   }
+}
+
+final class BluetoothCloser: NSObject {
+  private let onClose: () -> Void
+  init(_ onClose: @escaping () -> Void) { self.onClose = onClose }
+  @objc func close() { onClose() }
 }
