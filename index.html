@@ -96,6 +96,13 @@ button.pri{background:var(--red);color:#fff;border-color:var(--red)}
 .dots button.p{border:2px solid var(--red)}
 .dots button.cur{outline:3px solid var(--acc);outline-offset:2px}
 .foot{color:var(--mut);font-size:14px}
+.mode{display:inline-flex;gap:0;margin-bottom:12px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.mode button{border:0;border-radius:0;background:var(--card)}
+.mode button.on{background:var(--red);color:#fff}
+.pad div[data-i]{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.pad.hang div{background:radial-gradient(circle at 40% 35%,#c9cdd2,#6e757c 70%,#3c4146)!important;color:#fff;border-radius:50%;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.pad.hang div.hit{filter:brightness(1.25)}
+.pad.hang div.ding{background:radial-gradient(circle at 40% 35%,#e3c98a,#9a7a32 70%,#5a4519)!important}
 .pad div.hit{filter:brightness(1.6);transform:scale(.94)}
 .pad div{transition:transform .06s,filter .06s}
 .midi{margin-top:16px;display:grid;gap:10px}
@@ -166,7 +173,9 @@ button.pri{background:var(--red);color:#fff;border-color:var(--red)}
  <div class="wrap">
   <div>
    <h2>Раскладка пэда</h2>
+   <div class="mode" role="group" aria-label="Звук пэда"><button type="button" id="mDrum" class="on">Барабаны</button><button type="button" id="mHang">Ханг</button></div>
    <div class="pad" id="pad"></div>
+   <p class="foot" id="padHint">Пэды на схеме можно нажимать пальцем, чтобы послушать звук.</p>
    <p class="hands"><b>Руки на пэде:</b> правый указательный играет закрытый хэт (Closed Hat), левый средний малый (Snare Hit), левый указательный бочку (Kick 1) прямо под ним. Тарелки и томы правой рукой сверху. Хлопка на пэде нет, вместо него бей Snare Rim. На установке потом так же: правая рука хэт, левая малый, правая нога бочка.</p>
    <div class="midi card">
     <h3 style="font-size:17px">Пэд через MIDI</h3>
@@ -297,7 +306,18 @@ function renderAll(){renderStats();renderDay();renderWeeks()}
 
 /* pad map */
 const PAD=[["cr","Crash"],["sp","Splash"],["rd","Ride"],["oh","Open HiHat"],["t1","Hi Tom"],["t2","Mid Tom"],["t3","Lo Tom"],["ft","Floor Tom"],["rs","Snare Rim"],["sn","Snare Hit"],["hf","Half HiHat"],["ph","Pedal HiHat"],["ss","Snare Side"],["bd","Kick 1"],["hh","Closed Hat"],["bd","Kick 2"]];
-$("pad").innerHTML=PAD.map(([k,l])=>`<div data-k="${k}" style="background:var(--${k})">${l}<br><small style="font-weight:400;opacity:.85">${NAMES[k]}</small></div>`).join("");
+// Ханг: строй D Kurd. Низкие ноты внизу слева, высокие вверху справа. Индексы как в PAD.
+const HANG=[[76,"E5"],[77,"F5"],[79,"G5"],[81,"A5"],[69,"A4"],[70,"B♭4"],[72,"C5"],[74,"D5"],[62,"D4"],[64,"E4"],[65,"F4"],[67,"G4"],[50,"D3"],[57,"A3"],[58,"B♭3"],[60,"C4"]];
+const SK="drum-sound-v1";let MODE="drum";try{MODE=localStorage.getItem(SK)==="hang"?"hang":"drum"}catch(e){}
+function renderPad(){
+ const h=MODE==="hang";$("pad").classList.toggle("hang",h);
+ $("mDrum").classList.toggle("on",!h);$("mHang").classList.toggle("on",h);
+ $("mDrum").setAttribute("aria-pressed",String(!h));$("mHang").setAttribute("aria-pressed",String(h));
+ $("pad").innerHTML=PAD.map(([k,l],i)=>h
+  ?`<div data-i="${i}" data-k="${k}" class="${i===12?"ding":""}">${HANG[i][1]}${i===12?'<br><small style="font-weight:400">динг</small>':""}</div>`
+  :`<div data-i="${i}" data-k="${k}" style="background:var(--${k})">${l}<br><small style="font-weight:400;opacity:.85">${NAMES[k]}</small></div>`).join("");
+}
+renderPad();
 
 /* audio */
 let ac=null,noise=null;
@@ -323,6 +343,15 @@ const SND={
  click:(t,up)=>tone(t,up?1600:1100,up?1500:1000,.035,up?.22:.15,"triangle",clickBus)
 };
 
+/* ханг: основной тон, октава и квинта над октавой с долгим затуханием, плюс мягкий удар */
+function hangNote(t,m,ding){
+ const f=440*2**((m-69)/12),len=ding?3.6:2.6;
+ [[1,.55,len],[2,.22,len*.55],[3,.08,len*.3],[1.003,.18,len*.8]].forEach(([r,a,d])=>{
+  const o=ac.createOscillator();o.type="sine";o.frequency.value=f*r;const g=ac.createGain();
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(a,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  o.connect(g).connect(drumBus);o.start(t);o.stop(t+d+.05)});
+ nz(t,.03,.12,"bandpass",Math.min(f*4,6000));
+}
 /* player */
 let seq=[],bpm=70,playing=false,timer=null,nextT=0,pos=0,total=0,cin=0,queue=[],raf=0;
 function stepDur(){return 60/bpm/4}
@@ -399,7 +428,16 @@ const GM={35:"bd",36:"bd",37:"ss",38:"sn",40:"rs",39:"cp",54:"cp",42:"hh",22:"hh
 const MK="drum-midi-map-v1";
 let MAP={};try{MAP=JSON.parse(localStorage.getItem(MK)||"{}")||{}}catch(e){MAP={}}
 let learnK=null;
-const flash=(k,note)=>{const els=[...document.querySelectorAll(`#pad div[data-k="${k}"]`)];const el=k==="bd"&&note===35&&els[1]?els[1]:els[0];if(!el)return;el.classList.add("hit");setTimeout(()=>el.classList.remove("hit"),110)};
+const padIdx=(k,note)=>{const ix=PAD.map((p,i)=>p[0]===k?i:-1).filter(i=>i>=0);return k==="bd"&&note===35&&ix[1]!=null?ix[1]:ix[0]};
+const flashI=i=>{const el=document.querySelector(`#pad div[data-i="${i}"]`);if(!el)return;el.classList.add("hit");setTimeout(()=>el.classList.remove("hit"),MODE==="hang"?220:110)};
+function hit(i){
+ try{ctx();if(ac.state==="suspended")ac.resume();const t=ac.currentTime+0.005;
+  if(MODE==="hang")hangNote(t,HANG[i][0],i===12);else SND[PAD[i][0]](t)}catch(e){}
+ flashI(i);
+}
+$("pad").addEventListener("pointerdown",e=>{const d=e.target.closest("div[data-i]");if(!d)return;e.preventDefault();hit(+d.dataset.i)});
+$("mDrum").addEventListener("click",()=>{MODE="drum";try{localStorage.setItem(SK,MODE)}catch(e){}renderPad()});
+$("mHang").addEventListener("click",()=>{MODE="hang";try{localStorage.setItem(SK,MODE)}catch(e){}renderPad()});
 function renderLearn(){
  $("learn").innerHTML=ORDER.map(k=>{const n=Object.keys(MAP).find(x=>MAP[x]===k);return `<button type="button" data-k="${k}" style="--c:var(--${k})" class="${learnK===k?"on":""}">${NAMES[k]}${n?" · "+n:""}</button>`}).join("");
 }
@@ -413,8 +451,9 @@ function onMsg(ev){
 function handleNote(note){
  if(learnK){for(const x of Object.keys(MAP))if(MAP[x]===learnK)delete MAP[x];MAP[note]=learnK;try{localStorage.setItem(MK,JSON.stringify(MAP))}catch(e){}$("mStat").textContent="Пэд "+note+" теперь «"+NAMES[learnK]+"».";learnK=null;renderLearn();return}
  const k=MAP[note]||GM[note];if(!k)return;
+ const i=padIdx(k,note);
+ if(i!=null){hit(i);return}
  try{ctx();if(ac.state==="suspended")ac.resume();SND[k](ac.currentTime+0.005)}catch(e){}
- flash(k,note);
 }
 window.padNote=(note,vel)=>{if(vel>0)handleNote(note)};
 window.padDevices=names=>{$("mStat").textContent=names.length?"Подключено: "+names.join(", ")+". Стучи!":"Пэд не найден. Подключи M-Vave кабелем USB‑C или нажми «Подключить по Bluetooth»."};
