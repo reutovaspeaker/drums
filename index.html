@@ -17,7 +17,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#faf8f5,#141116);--card:light-dark(#ffffff,#1f1a21);--ink:light-dark(#1b171c,#f3eef2);--mut:light-dark(#6b6370,#a79fab);
 --red:#c8102e;--red2:light-dark(#9e0c24,#e0334f);--line:light-dark(#e7e1e3,#332b35);--acc:#2457ff;--cell:light-dark(#efeaec,#2a232c);
---bd:#c8102e;--sn:#2457ff;--hh:#e0a100;--oh:#f07800;--cr:#0f9d8a;--rd:#4b8f2f;--t1:#8b3fd1;--t2:#b04fb0;--ft:#5a4fd1;--cp:#e0457b}
+--bd:#c8102e;--sn:#2457ff;--hh:#e0a100;--oh:#f07800;--cr:#0f9d8a;--rd:#4b8f2f;--t1:#8b3fd1;--t2:#b04fb0;--ft:#5a4fd1;--cp:#e0457b;--sp:#16b3a0;--hf:#c98f00;--ph:#a87a00;--rs:#4f7dff;--ss:#7a9cff;--t3:#a35bd6}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -167,7 +167,7 @@ button.pri{background:var(--red);color:#fff;border-color:var(--red)}
   <div>
    <h2>Раскладка пэда</h2>
    <div class="pad" id="pad"></div>
-   <p class="hands"><b>Руки на пэде:</b> правый указательный играет хэт и тарелки, левый указательный малый барабан, левый средний бочку. На установке потом так же: правая рука хэт, левая малый, правая нога бочка.</p>
+   <p class="hands"><b>Руки на пэде:</b> правый указательный играет закрытый хэт (Closed Hat), левый средний малый (Snare Hit), левый указательный бочку (Kick 1) прямо под ним. Тарелки и томы правой рукой сверху. Хлопка на пэде нет, вместо него бей Snare Rim. На установке потом так же: правая рука хэт, левая малый, правая нога бочка.</p>
    <div class="midi card">
     <h3 style="font-size:17px">Пэд через MIDI</h3>
     <p class="st" id="mStat">Подключи M-Vave по USB (или Bluetooth MIDI) и нажми кнопку. Тогда пэд будет звучать прямо здесь, без других приложений.</p>
@@ -187,8 +187,8 @@ button.pri{background:var(--red);color:#fff;border-color:var(--red)}
 
 <script>
 {
-const NAMES={cr:"Тарелка",rd:"Райд",oh:"Хэт откр.",hh:"Хэт",t1:"Том 1",t2:"Том 2",ft:"Напольный",sn:"Малый",cp:"Хлопок",bd:"Бочка"};
-const ORDER=["cr","rd","oh","hh","t1","t2","ft","sn","cp","bd"];
+const NAMES={cr:"Тарелка",sp:"Сплэш",rd:"Райд",oh:"Хэт откр.",hf:"Хэт полуоткр.",hh:"Хэт",ph:"Хэт педаль",t1:"Том 1",t2:"Том 2",t3:"Том 3",ft:"Напольный",sn:"Малый",rs:"Малый римшот",ss:"Малый сайд",cp:"Хлопок",bd:"Бочка"};
+const ORDER=["cr","sp","rd","oh","hf","hh","ph","t1","t2","t3","ft","sn","rs","ss","cp","bd"];
 const H8="x.x.x.x.x.x.x.x.",S24="....x.......x...";
 const P={
  wwry:{n:"Топ-топ-хлоп",bd:"x...x...........",cp:"........x......."},
@@ -225,7 +225,7 @@ function dayOf(i){
  let t,lead,bl,seq,bpm;
  if(i===0){t="Знакомство с пэдом";lead="Сегодня просто настраиваемся и слушаем первый ритм.";
   bl=[["Подключи пэд",4,"Подключи M-Vave к приложению с барабанами, выбери акустическую установку. Нажми каждый из 16 пэдов и послушай звуки."],
-      ["Разложи звуки",5,"Поставь бочку, малый и хэт в нижний ряд, как на схеме внизу страницы. Найди, где тарелка и томы."],
+      ["Найди звуки",5,"По схеме внизу страницы найди бочку (Kick 1), малый (Snare Hit) и закрытый хэт (Closed Hat). Поставь на них пальцы, как там написано. Потом найди тарелки и томы."],
       ["Первый ритм",4,"Нажми «Играть» и подыгрывай: бочка на «раз» и «два», хлопок на «три». Пять раз по кругу."]];
   seq=[g];bpm=w.b0;}
  else if(d===0){t="Новый грув: "+g.n;lead="Учим бит недели медленно, по частям.";
@@ -296,8 +296,8 @@ function renderWeeks(){
 function renderAll(){renderStats();renderDay();renderWeeks()}
 
 /* pad map */
-const PAD=[["cr","rd","cp",""],["t1","t2","ft",""],["","","",""],["bd","sn","hh","oh"]];
-$("pad").innerHTML=PAD.flat().map(k=>k?`<div data-k="${k}" style="background:var(--${k})">${NAMES[k]}</div>`:"<div></div>").join("");
+const PAD=[["cr","Crash"],["sp","Splash"],["rd","Ride"],["oh","Open HiHat"],["t1","Hi Tom"],["t2","Mid Tom"],["t3","Lo Tom"],["ft","Floor Tom"],["rs","Snare Rim"],["sn","Snare Hit"],["hf","Half HiHat"],["ph","Pedal HiHat"],["ss","Snare Side"],["bd","Kick 1"],["hh","Closed Hat"],["bd","Kick 2"]];
+$("pad").innerHTML=PAD.map(([k,l])=>`<div data-k="${k}" style="background:var(--${k})">${l}<br><small style="font-weight:400;opacity:.85">${NAMES[k]}</small></div>`).join("");
 
 /* audio */
 let ac=null,noise=null;
@@ -313,7 +313,12 @@ const SND={
  oh:t=>nz(t,.35,.22,"highpass",6500),
  cr:t=>nz(t,1.2,.3,"highpass",4500),
  rd:t=>{nz(t,.4,.12,"bandpass",8000);tone(t,820,780,.3,.06,"triangle")},
- t1:t=>tone(t,260,180,.3,.7),t2:t=>tone(t,200,140,.32,.7),ft:t=>tone(t,130,90,.4,.8),
+ t1:t=>tone(t,260,180,.3,.7),t2:t=>tone(t,200,140,.32,.7),t3:t=>tone(t,165,115,.35,.75),ft:t=>tone(t,130,90,.4,.8),
+ sp:t=>nz(t,.5,.3,"highpass",6500),
+ hf:t=>nz(t,.16,.24,"highpass",6800),
+ ph:t=>nz(t,.04,.22,"bandpass",5000),
+ rs:t=>{nz(t,.14,.6,"highpass",1800);tone(t,480,400,.05,.45,"triangle")},
+ ss:t=>{tone(t,1700,1400,.03,.45,"square");nz(t,.03,.3,"bandpass",3000)},
  cp:t=>{[0,.012,.024].forEach(o=>nz(t+o,.08,.4,"bandpass",1200))},
  click:(t,up)=>tone(t,up?1600:1100,up?1500:1000,.035,up?.22:.15,"triangle",clickBus)
 };
@@ -390,11 +395,11 @@ $("dBlocks").addEventListener("change",e=>{
 renderAll();
 
 /* MIDI */
-const GM={35:"bd",36:"bd",37:"sn",38:"sn",40:"sn",39:"cp",54:"cp",42:"hh",22:"hh",44:"hh",21:"hh",23:"oh",24:"oh",25:"oh",26:"oh",46:"oh",49:"cr",55:"cr",57:"cr",52:"cr",58:"cr",51:"rd",53:"rd",59:"rd",56:"rd",48:"t1",50:"t1",47:"t2",45:"t2",43:"ft",41:"ft",28:"ft",29:"ft"};
+const GM={35:"bd",36:"bd",37:"ss",38:"sn",40:"rs",39:"cp",54:"cp",42:"hh",22:"hh",44:"ph",21:"ph",23:"oh",24:"oh",25:"oh",26:"oh",46:"oh",49:"cr",55:"sp",57:"cr",52:"cr",58:"cr",51:"rd",53:"rd",59:"rd",56:"rd",48:"t1",50:"t1",47:"t2",45:"t3",43:"ft",41:"ft",28:"ft",29:"ft"};
 const MK="drum-midi-map-v1";
 let MAP={};try{MAP=JSON.parse(localStorage.getItem(MK)||"{}")||{}}catch(e){MAP={}}
 let learnK=null;
-const flash=k=>{const el=document.querySelector(`#pad div[data-k="${k}"]`);if(!el)return;el.classList.add("hit");setTimeout(()=>el.classList.remove("hit"),110)};
+const flash=(k,note)=>{const els=[...document.querySelectorAll(`#pad div[data-k="${k}"]`)];const el=k==="bd"&&note===35&&els[1]?els[1]:els[0];if(!el)return;el.classList.add("hit");setTimeout(()=>el.classList.remove("hit"),110)};
 function renderLearn(){
  $("learn").innerHTML=ORDER.map(k=>{const n=Object.keys(MAP).find(x=>MAP[x]===k);return `<button type="button" data-k="${k}" style="--c:var(--${k})" class="${learnK===k?"on":""}">${NAMES[k]}${n?" · "+n:""}</button>`}).join("");
 }
@@ -404,7 +409,7 @@ function onMsg(ev){
  if(learnK){for(const x of Object.keys(MAP))if(MAP[x]===learnK)delete MAP[x];MAP[note]=learnK;try{localStorage.setItem(MK,JSON.stringify(MAP))}catch(e){}$("mStat").textContent="Пэд "+note+" теперь «"+NAMES[learnK]+"».";learnK=null;renderLearn();return}
  const k=MAP[note]||GM[note];if(!k)return;
  try{ctx();if(ac.state==="suspended")ac.resume();SND[k](ac.currentTime+0.005)}catch(e){}
- flash(k);
+ flash(k,note);
 }
 $("bMidi").addEventListener("click",async()=>{
  try{ctx();ac.resume()}catch(e){}
