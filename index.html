@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Барабаны каждый день</title>
+<meta name="description" content="Самоучитель по барабанам: 56 дней по 10–15 минут, драм-плеер, метроном и подключение MIDI-пэда.">
+<meta name="theme-color" content="#c8102e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#faf8f5,#141116);--card:light-dark(#ffffff,#1f1a21);--ink:light-dark(#1b171c,#f3eef2);--mut:light-dark(#6b6370,#a79fab);
+--red:#c8102e;--red2:light-dark(#9e0c24,#e0334f);--line:light-dark(#e7e1e3,#332b35);--acc:#2457ff;--cell:light-dark(#efeaec,#2a232c);
+--bd:#c8102e;--sn:#2457ff;--hh:#e0a100;--oh:#f07800;--cr:#0f9d8a;--rd:#4b8f2f;--t1:#8b3fd1;--t2:#b04fb0;--ft:#5a4fd1;--cp:#e0457b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,"Golos Text",system-ui,sans-serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--red);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(30px,5vw,50px);font-weight:800}
+header p{margin:8px 0 0;opacity:.9;max-width:60ch}
+.stats{display:flex;gap:28px;flex-wrap:wrap}
+.stat b{display:block;font:800 clamp(30px,4.5vw,46px)/1 Unbounded,sans-serif}
+.stat span{font-size:14px;opacity:.9}
+.prog{height:10px;background:rgba(255,255,255,.25);border-radius:6px;margin-top:22px;overflow:hidden}
+.prog i{display:block;height:100%;background:#fff;border-radius:6px}
+main .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.5vw,28px)}
+.kick{color:var(--red2);font-weight:600;font-size:15px;margin:0 0 6px}
+.card h2{font-size:clamp(22px,2.6vw,30px);font-weight:800}
+.lead{color:var(--mut);margin:10px 0 18px}
+.nav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+button{font:600 15px "Golos Text",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--red);color:#fff;border-color:var(--red)}
+.blocks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.blk{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px;border-radius:12px;background:var(--cell)}
+.blk input{appearance:none;width:44px;height:44px;border-radius:12px;border:2px solid var(--mut);background:var(--card);cursor:pointer;margin:0;display:grid;place-content:center}
+.blk input:checked{background:var(--red);border-color:var(--red)}
+.blk input:checked::after{content:"";width:16px;height:9px;border:3px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-2px)}
+.blk h3{font-size:16px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.blk h3 small{font:400 14px "Golos Text",sans-serif;color:var(--mut);white-space:nowrap}
+.blk p{margin:6px 0 0;font-size:15.5px}
+.blk.done p{color:var(--mut)}
+.note{margin-top:16px;padding:12px 14px;border-radius:12px;border:2px dashed var(--line);font-size:15px}
+.note.ok{border-color:var(--red);}
+.song{margin-top:16px;font-size:15px;color:var(--mut)}
+.song a{color:var(--red2);font-weight:600}
+/* player */
+.player h2{font-size:clamp(20px,2.2vw,26px)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 6px}
+.bpm{display:flex;align-items:center;gap:8px;flex:1 1 220px}
+.bpm input[type=range]{flex:1;accent-color:var(--red);height:44px}
+.bpm output{font:800 22px Unbounded,sans-serif;min-width:3.2ch;text-align:right}
+.tg{display:flex;align-items:center;gap:6px;font-size:15px;min-height:44px}
+.tg input{width:20px;height:20px;accent-color:var(--red)}
+.bars{display:grid;gap:14px;margin-top:12px}
+.bar{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 8px;align-items:center}
+.bar .lab{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .cap{grid-column:2;font-size:13px;color:var(--mut)}
+.steps{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+.steps i{display:block;aspect-ratio:1/1.15;border-radius:4px;background:var(--cell)}
+.steps i:nth-child(4n+1){box-shadow:inset 0 -3px 0 var(--line)}
+.steps i.on{background:var(--c)}
+.steps i.now{outline:2px solid var(--ink);outline-offset:-1px}
+.cnt{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;font-size:12px;color:var(--mut);text-align:center}
+.legend{font-size:14px;color:var(--mut);margin-top:12px}
+/* lower */
+.lower .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px}
+@media(max-width:900px){.lower .wrap{grid-template-columns:minmax(0,1fr)}}
+.lower h2{font-size:clamp(20px,2.2vw,26px);margin-bottom:14px}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:#1d1a1f;padding:14px;border-radius:16px}
+.pad div{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;text-align:center;font-size:12.5px;font-weight:600;color:#fff;padding:4px;background:#2e2a31;line-height:1.15}
+.pad div[style]{box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.hands{font-size:15px;margin-top:12px}
+.weeks{display:grid;gap:10px}
+.wk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.wk h3{font-size:15px;font-weight:600;font-family:"Golos Text",sans-serif}
+.wk h3 span{color:var(--mut);font-weight:400}
+.dots{display:flex;gap:6px}
+.dots button{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;font-size:12px;position:relative}
+.dots button::before{content:"";position:absolute;inset:-7px}
+.dots button.d{background:var(--red);color:#fff;border-color:var(--red)}
+.dots button.p{border:2px solid var(--red)}
+.dots button.cur{outline:3px solid var(--acc);outline-offset:2px}
+.foot{color:var(--mut);font-size:14px}
+.pad div.hit{filter:brightness(1.6);transform:scale(.94)}
+.pad div{transition:transform .06s,filter .06s}
+.midi{margin-top:16px;display:grid;gap:10px}
+.midi .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.midi .st{font-size:15px}
+.learn{display:flex;flex-wrap:wrap;gap:6px}
+.learn button{min-height:40px;padding:0 10px;font-size:14px;border-left:6px solid var(--c)}
+.learn button.on{outline:3px solid var(--acc)}
+.bk{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr)}.bar .lab{text-align:left}.bar .cap{grid-column:1}.wk{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div>
+   <h1>Барабаны каждый день</h1>
+   <p>56 дней по 10–15 минут. Разминка, грув или сбивка, шаг к песне. Начинаем на пэде, потом переносим на установку.</p>
+  </div>
+  <div class="stats">
+   <div class="stat"><b id="sStreak">0</b><span>дней подряд</span></div>
+   <div class="stat"><b id="sDone">0</b><span>из 56 пройдено</span></div>
+  </div>
+ </div>
+ <div class="wrap"><div class="prog"><i id="sBar" style="width:0"></i></div></div>
+</header>
+
+<main class="band">
+ <div class="wrap">
+  <section class="card" id="today" aria-live="polite">
+   <p class="kick" id="dKick">День 1</p>
+   <h2 id="dTitle">Задание</h2>
+   <p class="lead" id="dLead"></p>
+   <ul class="blocks" id="dBlocks"></ul>
+   <div class="note" id="dNote" hidden></div>
+   <p class="song" id="dSong"></p>
+   <div class="nav">
+    <button id="bPrev" type="button">← Предыдущий</button>
+    <button id="bToday" type="button">К текущему</button>
+    <button id="bNext" type="button">Следующий →</button>
+   </div>
+  </section>
+
+  <section class="card player">
+   <p class="kick" id="pKick">Плеер</p>
+   <h2 id="pTitle">Грув</h2>
+   <div class="ctl">
+    <button class="pri" id="bPlay" type="button">▶ Играть</button>
+    <div class="bpm"><button id="bMinus" type="button" aria-label="Медленнее">−5</button><input id="iBpm" type="range" min="40" max="160" step="1" value="70" aria-label="Темп"><button id="bPlus" type="button" aria-label="Быстрее">+5</button><output id="oBpm">70</output></div>
+   </div>
+   <div class="ctl">
+    <label class="tg"><input type="checkbox" id="cClick" checked> Метроном</label>
+    <label class="tg"><input type="checkbox" id="cCount" checked> Отсчёт 4 удара</label>
+    <label class="tg"><input type="checkbox" id="cMute"> Только метроном</label>
+   </div>
+   <div class="bars" id="pBars"></div>
+   <p class="legend">Каждая клетка это шестнадцатая. Счёт: <b>1 и 2 и 3 и 4 и</b> приходится на первую, третью, пятую клетку и так далее. Включи «Только метроном», когда бит уже в руках, и играй только по клику.</p>
+  </section>
+ </div>
+</main>
+
+<section class="band lower">
+ <div class="wrap">
+  <div>
+   <h2>Раскладка пэда</h2>
+   <div class="pad" id="pad"></div>
+   <p class="hands"><b>Руки на пэде:</b> правый указательный играет хэт и тарелки, левый указательный малый барабан, левый средний бочку. На установке потом так же: правая рука хэт, левая малый, правая нога бочка.</p>
+   <div class="midi card">
+    <h3 style="font-size:17px">Пэд через MIDI</h3>
+    <p class="st" id="mStat">Подключи M-Vave по USB (или Bluetooth MIDI) и нажми кнопку. Тогда пэд будет звучать прямо здесь, без других приложений.</p>
+    <div class="row"><button class="pri" id="bMidi" type="button">Подключить пэд</button></div>
+    <p class="foot" style="margin:0">Чтобы назначить звук: нажми название ниже, потом ударь по нужному пэду. Работает в Chrome, Edge и на Android. Safari и iPhone MIDI в браузере не поддерживают, там подключай пэд к GarageBand.</p>
+    <div class="learn" id="learn"></div>
+   </div>
+  </div>
+  <div>
+   <h2>Курс по неделям</h2>
+   <div class="weeks" id="weeks"></div>
+   <p class="foot" id="saveNote">Прогресс хранится в этом браузере на этом устройстве. Чтобы перенести его на другое устройство, скачай копию и загрузи её там.</p>
+   <div class="bk"><button id="bExp" type="button">Скачать копию прогресса</button><button id="bImp" type="button">Загрузить копию</button><input type="file" id="fImp" accept="application/json,.json" hidden></div>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const NAMES={cr:"Тарелка",rd:"Райд",oh:"Хэт откр.",hh:"Хэт",t1:"Том 1",t2:"Том 2",ft:"Напольный",sn:"Малый",cp:"Хлопок",bd:"Бочка"};
+const ORDER=["cr","rd","oh","hh","t1","t2","ft","sn","cp","bd"];
+const H8="x.x.x.x.x.x.x.x.",S24="....x.......x...";
+const P={
+ wwry:{n:"Топ-топ-хлоп",bd:"x...x...........",cp:"........x......."},
+ q4:{n:"Четыре удара по малому",sn:"x...x...x...x..."},
+ rock:{n:"Базовый рок-бит",hh:H8,sn:S24,bd:"x.......x......."},
+ s8:{n:"Восьмые по малому",sn:H8},
+ bib:{n:"Бочка на «и» после 3",hh:H8,sn:S24,bd:"x.......x.x....."},
+ s16:{n:"Шестнадцатые на четвёртой доле",hh:"x.x.x.x.x.x.....",sn:"............xxxx",bd:"x.......x......."},
+ sna:{n:"Бочка на каждую долю",hh:H8,sn:S24,bd:"x...x...x...x..."},
+ tom1:{n:"Малый, потом томы",sn:"x.x.x.x.........",t1:"........x.x.....",ft:"............x.x."},
+ ao:{n:"Рок-бит с открытым хэтом",hh:"x.x.x.x.x.x.x...",oh:"..............x.",sn:S24,bd:"x...x...x...x..."},
+ tom2:{n:"Томы восьмыми",sn:"x.x.............",t1:"....x.x.........",t2:"........x.x.....",ft:"............x.x."},
+ zom:{n:"Тяжёлый медленный бит",hh:H8,sn:S24,bd:"x.....x.x......."},
+ tom3:{n:"Шестнадцатые по кругу",sn:"xxxx............",t1:"....xxxx........",t2:"........xxxx....",ft:"............xxxx"},
+ ride:{n:"Бит на райде",rd:H8,sn:S24,bd:"x.....x...x....."},
+ tom4:{n:"Малый и напольный",sn:"x.x.x.x.xx..xx..",ft:"..........xx..xx"},
+ tsp:{n:"Мощный бит с тарелкой",cr:"x.......x.......",hh:"..x.x.x...x.x.x.",sn:S24,bd:"x.....x.x.x....."},
+ tom5:{n:"Сбивка по всей установке",sn:"x.x.xxxx........",t1:"........xx.x....",ft:"............xxxx"}
+};
+const W=[
+ {t:"Пульс и счёт",w:"Одиночные удары П Л П Л четвертями, ровно под метроном. Считай вслух «раз, два, три, четыре».",g:"wwry",f:"q4",b0:60,b1:81,s:{n:"We Will Rock You",a:"Queen",x:"Топ-топ-хлоп: две бочки и хлопок. Самый простой ритм в мире, зато учит держать пульс."}},
+ {t:"Базовый рок-бит",w:"Одиночные удары восьмыми: П Л П Л П Л П Л на каждый щелчок по два удара.",g:"rock",f:"s8",b0:60,b1:100,s:{n:"Billie Jean",a:"Michael Jackson",x:"Чистый базовый бит: хэт восьмыми, бочка на 1 и 3, малый на 2 и 4. Оригинал около 117 ударов в минуту."}},
+ {t:"Бочка между долями",w:"Двойки П П Л Л восьмыми. Оба удара одной руки одинаково громко.",g:"bib",f:"s16",b0:65,b1:94,s:{n:"Back in Black",a:"AC/DC",x:"Упрощённый бит в духе песни: добавляется бочка на «и» после третьей доли. Оригинал около 94."}},
+ {t:"Бочка на каждую долю",w:"Акценты: громкий удар на «раз», три тихих. П Л П Л, потом с левой руки.",g:"sna",f:"tom1",b0:70,b1:110,s:{n:"Seven Nation Army",a:"The White Stripes",x:"Куплет держится на ровной бочке, в припеве добавляем малый и хэт. Упрощённый вариант."}},
+ {t:"Открытый хэт",w:"Парадидл П Л П П Л П Л Л медленно, по четыре раза подряд.",g:"ao",f:"tom2",b0:70,b1:108,s:{n:"Another One Bites the Dust",a:"Queen",x:"Бочка на каждую долю и открытый хэт перед «раз». Упрощённый бит в духе песни."}},
+ {t:"Медленный и тяжёлый",w:"Парадидл с акцентом на первый удар каждой группы.",g:"zom",f:"tom3",b0:65,b1:84,s:{n:"Zombie",a:"The Cranberries",x:"Медленная песня, где важно не спешить. Оригинал около 84. Упрощённый бит."}},
+ {t:"Райд и смена частей",w:"Одиночные шестнадцатые П Л П Л по 30 секунд, отдых, ещё раз.",g:"ride",f:"tom4",b0:70,b1:110,s:{n:"Звезда по имени Солнце",a:"Кино",x:"Куплет играем на хэте (бит недели 2), припев переносим на райд. Упрощённый бит в духе песни."}},
+ {t:"Сбивки по всей установке",w:"Смесь: восьмые, двойки, парадидл по 4 такта каждое без остановки.",g:"tsp",f:"tom5",b0:75,b1:117,s:{n:"Smells Like Teen Spirit",a:"Nirvana",x:"Мощный бит с тарелкой и сбивки по томам. Самая сложная песня курса. Упрощённый вариант, оригинал около 117."}}
+];
+const mid=(a,b)=>Math.round((a+b)/2/5)*5;
+function dayOf(i){
+ const wi=Math.floor(i/7),d=i%7,w=W[wi],g=P[w.g],f=P[w.f],pw=W[Math.max(0,wi-1)];
+ const warm=(m)=>["Разминка",m,w.w];
+ let t,lead,bl,seq,bpm;
+ if(i===0){t="Знакомство с пэдом";lead="Сегодня просто настраиваемся и слушаем первый ритм.";
+  bl=[["Подключи пэд",4,"Подключи M-Vave к приложению с барабанами, выбери акустическую установку. Нажми каждый из 16 пэдов и послушай звуки."],
+      ["Разложи звуки",5,"Поставь бочку, малый и хэт в нижний ряд, как на схеме внизу страницы. Найди, где тарелка и томы."],
+      ["Первый ритм",4,"Нажми «Играть» и подыгрывай: бочка на «раз» и «два», хлопок на «три». Пять раз по кругу."]];
+  seq=[g];bpm=w.b0;}
+ else if(d===0){t="Новый грув: "+g.n;lead="Учим бит недели медленно, по частям.";
+  bl=[warm(3),["Грув по частям",7,"Сначала только хэт (или главный звук), потом добавь бочку, потом малый. Каждый слой по минуте. Медленно, но без остановок."],
+      ["Послушай песню",3,"Включи «"+w.s.n+"» и найди, где «раз». Постучи пальцем по столу на каждую долю."]];seq=[g];bpm=w.b0;}
+ else if(d===1){t="Грув под метроном";lead="Закрепляем бит: ровность важнее скорости.";
+  bl=[warm(3),["Грув 4 раза без остановки",7,"Сыграй бит недели четыре круга подряд. Получилось ровно? Прибавь 5 ударов в минуту и повтори."],
+      ["Повтор прошлого",3,i<7?"Сыграй топ-топ-хлоп с закрытыми глазами, только по метроному.":"Сыграй бит прошлой недели («"+P[pw.g].n+"») 4 раза, чтобы не забылся."]];seq=[g];bpm=w.b0+5;}
+ else if(d===2){t="Новая сбивка: "+f.n;lead="Сбивка это такт-переход, после которого всё начинается заново.";
+  bl=[warm(3),["Сбивка отдельно",6,"Играй только сбивку по кругу, очень медленно. Последний удар сбивки, и сразу «раз» следующего такта."],
+      ["Грув плюс сбивка",4,"Один такт грува, один такт сбивки. Повтори 5 раз."]];seq=[g,f];bpm=w.b0;}
+ else if(d===3){t="Связка: 3 такта грува и сбивка";lead="Это уже настоящая музыкальная фраза из четырёх тактов.";
+  bl=[warm(3),["Связка в медленном темпе",7,"Три такта бита, сбивка, тарелка с бочкой на «раз». Считай такты вслух: «раз, два, три, сбивка»."],
+      ["Без плеера",3,"Включи «Только метроном» и сыграй связку два раза без подсказки плеера."]];seq=[g,g,g,f];bpm=w.b0;}
+ else if(d===4){t="Шаг к песне: "+w.s.n;lead="Переносим бит недели в настоящую музыку.";
+  bl=[warm(2),["Бит под плеер",5,"Разогрейся битом в учебном темпе, затем подними темп ближе к песне."],
+      ["Играем с записью",6,"Включи «"+w.s.n+"» и играй бит недели поверх. Не страшно, если сбиваешься: просто вернись на «раз»."]];seq=[g];bpm=mid(w.b0,w.b1);}
+ else if(d===5){t="Связка быстрее";lead="Подходим к темпу песни.";
+  bl=[warm(2),["Связка в темпе",6,"Сыграй связку 4 раза. Если чисто, прибавь 5. Остановись на темпе, где ещё ровно."],
+      ["Песня целиком",5,"Играй вместе с «"+w.s.n+"» весь куплет и припев. Сбивку ставь перед припевом."]];seq=[g,g,g,f];bpm=mid(w.b0,w.b1)+5;}
+ else {t="Контрольная недели";lead="Проверяем, что тема недели закрепилась.";
+  bl=[warm(2),["Связка 4 раза подряд",6,"Сыграй связку четыре раза без остановки в самом быстром ровном темпе. Запомни этот темп."],
+      ["Песня от начала до конца",5,"Сыграй всю «"+w.s.n+"» с записью. Можно упростить: держи бит, сбивки только перед припевом."]];seq=[g,g,g,f];bpm=w.b1;}
+ return {i,wi,d,w,t,lead,bl,seq,bpm};
+}
+const N=W.length*7;
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const KEY="drum-progress-v1";
+let S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){S={}}
+const isDone=i=>{const r=S[i];return !!(r&&r.b&&r.b.every(Boolean))};
+const curIdx=()=>{for(let i=0;i<N;i++)if(!isDone(i))return i;return N-1};
+let view=curIdx();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function streak(){
+ const ds=new Set(Object.values(S).filter(r=>r&&r.date).map(r=>r.date));
+ let n=0;const d=new Date();
+ if(!ds.has(today()))d.setDate(d.getDate()-1);
+ for(;;){const k=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());if(ds.has(k)){n++;d.setDate(d.getDate()-1)}else break}
+ return n;
+}
+function renderStats(){
+ let done=0;for(let i=0;i<N;i++)if(isDone(i))done++;
+ $("sDone").textContent=done;$("sStreak").textContent=streak();$("sBar").style.width=(done/N*100)+"%";
+}
+function renderDay(){
+ const D=dayOf(view),r=S[view]||{b:[]};
+ $("dKick").textContent="День "+(view+1)+" из "+N+" · неделя "+(D.wi+1)+": "+D.w.t;
+ $("dTitle").textContent=D.t;$("dLead").textContent=D.lead;
+ const mins=D.bl.reduce((a,b)=>a+b[1],0);
+ $("dBlocks").innerHTML=D.bl.map((b,k)=>`<li class="blk${r.b[k]?" done":""}"><input type="checkbox" id="blk${k}" data-k="${k}" ${r.b[k]?"checked":""} aria-label="${esc(b[0])}"><div><h3><label for="blk${k}">${esc(b[0])}</label><small>${b[1]} мин</small></h3><p>${esc(b[2])}</p></div></li>`).join("");
+ const note=$("dNote"),todayDone=Object.entries(S).some(([k,v])=>v&&v.date===today()&&isDone(+k));
+ if(isDone(view)){note.hidden=false;note.className="note ok";note.textContent=(view===N-1?"Курс пройден целиком. Можно возвращаться к любой неделе и поднимать темп.":"День закрыт. "+(todayDone?"На сегодня этого достаточно, завтра следующий.":"")).trim()}
+ else if(todayDone&&view===curIdx()){note.hidden=false;note.className="note";note.textContent="Сегодняшний день уже закрыт. Можно сделать и этот, но лучше по чуть-чуть каждый день."}
+ else note.hidden=true;
+ const q=encodeURIComponent(D.w.s.a+" "+D.w.s.n);
+ $("dSong").innerHTML=`Песня недели: <b>${esc(D.w.s.a)} — «${esc(D.w.s.n)}»</b>. ${esc(D.w.s.x)} <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Послушать</a>`;
+ $("bPrev").disabled=view===0;$("bNext").disabled=view===N-1;
+ loadPlayer(D);
+}
+function renderWeeks(){
+ const c=curIdx();
+ $("weeks").innerHTML=W.map((w,wi)=>`<div class="wk"><h3>Неделя ${wi+1}. ${esc(w.t)} <span>· ${esc(w.s.a)} — ${esc(w.s.n)}</span></h3><div class="dots">${[0,1,2,3,4,5,6].map(d=>{const i=wi*7+d,r=S[i],p=r&&r.b&&r.b.some(Boolean);return `<button type="button" data-i="${i}" class="${isDone(i)?"d":p?"p":""}${i===view?" cur":""}" aria-label="День ${i+1}">${i+1}</button>`}).join("")}</div></div>`).join("");
+}
+function renderAll(){renderStats();renderDay();renderWeeks()}
+
+/* pad map */
+const PAD=[["cr","rd","cp",""],["t1","t2","ft",""],["","","",""],["bd","sn","hh","oh"]];
+$("pad").innerHTML=PAD.flat().map(k=>k?`<div data-k="${k}" style="background:var(--${k})">${NAMES[k]}</div>`:"<div></div>").join("");
+
+/* audio */
+let ac=null,noise=null;
+function ctx(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=b}return ac}
+function env(g,t,a,dur){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(a,t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+dur)}
+function nz(t,dur,a,type,freq){const s=ac.createBufferSource();s.buffer=noise;const f=ac.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=ac.createGain();env(g,t,a,dur);s.connect(f).connect(g).connect(ac.destination);s.start(t);s.stop(t+dur+.05)}
+function tone(t,f0,f1,dur,a,type){const o=ac.createOscillator();o.type=type||"sine";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=ac.createGain();env(g,t,a,dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.05)}
+const SND={
+ bd:t=>tone(t,150,45,.35,1),
+ sn:t=>{nz(t,.18,.5,"highpass",1500);tone(t,220,160,.1,.35)},
+ hh:t=>nz(t,.05,.25,"highpass",7000),
+ oh:t=>nz(t,.35,.22,"highpass",6500),
+ cr:t=>nz(t,1.2,.3,"highpass",4500),
+ rd:t=>{nz(t,.4,.12,"bandpass",8000);tone(t,820,780,.3,.06,"triangle")},
+ t1:t=>tone(t,260,180,.3,.7),t2:t=>tone(t,200,140,.32,.7),ft:t=>tone(t,130,90,.4,.8),
+ cp:t=>{[0,.012,.024].forEach(o=>nz(t+o,.08,.4,"bandpass",1200))},
+ click:(t,up)=>tone(t,up?1600:1100,up?1500:1000,.04,.3,"square")
+};
+
+/* player */
+let seq=[],bpm=70,playing=false,timer=null,nextT=0,pos=0,total=0,cin=0,queue=[],raf=0;
+function stepDur(){return 60/bpm/4}
+function loadPlayer(D){
+ stop();
+ seq=D.seq.map((p,k,a)=>{const c=Object.assign({},p);if(a.length>1&&k===0&&a[a.length-1]!==p){c.cr=("x"+(c.cr||"................").slice(1))}return c});
+ const title=D.seq.length===1?D.seq[0].n:D.seq.length===2?D.seq[0].n+" + сбивка":"Связка: "+D.seq[0].n+" ×3 + сбивка";
+ $("pTitle").textContent=title;$("pKick").textContent="Плеер · учебный темп "+D.bpm;
+ setBpm(D.bpm);
+ const cnt=`<div class="bar"><span></span><div class="cnt">${["1","","и","","2","","и","","3","","и","","4","","и",""].map(x=>`<span>${x}</span>`).join("")}</div></div>`;
+ $("pBars").innerHTML=cnt+seq.map((p,bi)=>{
+  const rows=ORDER.filter(k=>p[k]);
+  const cap=seq.length>1?`<span class="cap">Такт ${bi+1}${bi===seq.length-1&&seq.length>1?" · сбивка":""}</span>`:"";
+  return `<div class="bar">${cap}${rows.map(k=>`<span class="lab">${NAMES[k]}</span><div class="steps" style="--c:var(--${k})">${[...p[k]].map((ch,s)=>`<i data-b="${bi}" data-s="${s}" class="${ch==="x"?"on":""}"></i>`).join("")}</div>`).join("")}</div>`;
+ }).join("");
+}
+function setBpm(v){bpm=Math.max(40,Math.min(160,Math.round(v)));$("iBpm").value=bpm;$("oBpm").textContent=bpm}
+function schedule(){
+ while(nextT<ac.currentTime+0.12){
+  if(cin>0){SND.click(nextT,cin===4);nextT+=stepDur()*4;cin--;continue}
+  const bi=Math.floor(pos/16)%seq.length,s=pos%16,p=seq[bi];
+  if(!$("cMute").checked)for(const k of ORDER)if(p[k]&&p[k][s]==="x")SND[k](nextT);
+  if($("cClick").checked&&s%4===0)SND.click(nextT,s===0&&bi===0);
+  queue.push([nextT,bi,s]);
+  nextT+=stepDur();pos++;
+ }
+}
+let lastEl=[];
+function draw(){
+ const t=ac.currentTime;let cur=null;
+ while(queue.length&&queue[0][0]<=t)cur=queue.shift();
+ if(cur){lastEl.forEach(e=>e.classList.remove("now"));lastEl=[...document.querySelectorAll(`#pBars i[data-b="${cur[1]}"][data-s="${cur[2]}"]`)];lastEl.forEach(e=>e.classList.add("now"))}
+ if(playing)raf=requestAnimationFrame(draw);
+}
+function start(){
+ try{ctx();if(ac.state==="suspended")ac.resume()}catch(e){return}
+ playing=true;pos=0;queue=[];cin=$("cCount").checked?4:0;nextT=ac.currentTime+0.06;
+ schedule();timer=setInterval(schedule,25);raf=requestAnimationFrame(draw);
+ $("bPlay").textContent="■ Стоп";
+}
+function stop(){playing=false;clearInterval(timer);cancelAnimationFrame(raf);lastEl.forEach(e=>e.classList.remove("now"));lastEl=[];$("bPlay").textContent="▶ Играть"}
+$("bPlay").addEventListener("click",()=>playing?stop():start());
+$("iBpm").addEventListener("input",e=>setBpm(+e.target.value));
+$("bMinus").addEventListener("click",()=>setBpm(bpm-5));
+$("bPlus").addEventListener("click",()=>setBpm(bpm+5));
+
+/* nav */
+$("bPrev").addEventListener("click",()=>{if(view>0){view--;renderDay();renderWeeks()}});
+$("bNext").addEventListener("click",()=>{if(view<N-1){view++;renderDay();renderWeeks()}});
+$("bToday").addEventListener("click",()=>{view=curIdx();renderDay();renderWeeks()});
+$("weeks").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;view=+b.dataset.i;renderDay();renderWeeks();$("today").scrollIntoView({behavior:"smooth",block:"start"})});
+
+/* save */
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$("saveNote").textContent="Браузер не даёт сохранять данные (приватный режим?). Прогресс пропадёт после закрытия."}}
+$("dBlocks").addEventListener("change",e=>{
+ const k=+e.target.dataset.k;if(isNaN(k))return;
+ const D=dayOf(view),r=S[view]||{b:D.bl.map(()=>false),date:null};
+ r.b=D.bl.map((_,j)=>j===k?e.target.checked:!!r.b[j]);
+ r.date=r.b.every(Boolean)?(r.date||today()):null;
+ S[view]=r;persist();
+ const p=playing;renderStats();renderWeeks();
+ const li=e.target.closest(".blk");li.classList.toggle("done",e.target.checked);
+ if(r.b.every(Boolean)&&!p)renderDay();
+});
+
+renderAll();
+
+/* MIDI */
+const GM={36:"bd",35:"bd",38:"sn",40:"sn",37:"sn",42:"hh",44:"hh",46:"oh",49:"cr",57:"cr",51:"rd",59:"rd",48:"t1",50:"t1",45:"t2",47:"t2",41:"ft",43:"ft",39:"cp"};
+const MK="drum-midi-map-v1";
+let MAP={};try{MAP=JSON.parse(localStorage.getItem(MK)||"{}")||{}}catch(e){MAP={}}
+let learnK=null;
+const flash=k=>{const el=document.querySelector(`#pad div[data-k="${k}"]`);if(!el)return;el.classList.add("hit");setTimeout(()=>el.classList.remove("hit"),110)};
+function renderLearn(){
+ $("learn").innerHTML=ORDER.map(k=>{const n=Object.keys(MAP).find(x=>MAP[x]===k);return `<button type="button" data-k="${k}" style="--c:var(--${k})" class="${learnK===k?"on":""}">${NAMES[k]}${n?" · "+n:""}</button>`}).join("");
+}
+$("learn").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;learnK=learnK===b.dataset.k?null:b.dataset.k;renderLearn();if(learnK)$("mStat").textContent="Ударь по пэду для звука «"+NAMES[learnK]+"».";});
+function onMsg(ev){
+ const [st,note,vel]=ev.data;if((st&0xf0)!==0x90||!vel)return;
+ if(learnK){for(const x of Object.keys(MAP))if(MAP[x]===learnK)delete MAP[x];MAP[note]=learnK;try{localStorage.setItem(MK,JSON.stringify(MAP))}catch(e){}$("mStat").textContent="Пэд "+note+" теперь «"+NAMES[learnK]+"».";learnK=null;renderLearn();return}
+ const k=MAP[note]||GM[note];if(!k)return;
+ try{ctx();if(ac.state==="suspended")ac.resume();SND[k](ac.currentTime+0.005)}catch(e){}
+ flash(k);
+}
+$("bMidi").addEventListener("click",async()=>{
+ try{ctx();ac.resume()}catch(e){}
+ if(!navigator.requestMIDIAccess){$("mStat").textContent="Этот браузер не умеет MIDI. Открой страницу в Chrome или Edge.";return}
+ try{
+  const m=await navigator.requestMIDIAccess();
+  const hook=()=>{const ins=[...m.inputs.values()];ins.forEach(i=>i.onmidimessage=onMsg);$("mStat").textContent=ins.length?"Подключено: "+ins.map(i=>i.name).join(", ")+". Стучи!":"MIDI доступен, но пэд не найден. Проверь кабель или Bluetooth и нажми ещё раз."};
+  hook();m.onstatechange=hook;$("bMidi").textContent="Обновить подключение";
+ }catch(e){$("mStat").textContent="Браузер не дал доступ к MIDI. Разреши его в настройках сайта и попробуй ещё раз."}
+});
+renderLearn();
+
+/* backup */
+$("bExp").addEventListener("click",()=>{
+ const blob=new Blob([JSON.stringify({v:1,progress:S,midi:MAP},null,1)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="barabany-progress-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+$("bImp").addEventListener("click",()=>$("fImp").click());
+$("fImp").addEventListener("change",async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const d=JSON.parse(await f.text());if(!d||typeof d.progress!=="object")throw 0;
+  const P2={};for(const [k,v] of Object.entries(d.progress)){const i=+k;if(i>=0&&i<N&&v&&Array.isArray(v.b))P2[i]={b:v.b.map(Boolean),date:typeof v.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v.date)?v.date:null}}
+  S=P2;persist();if(d.midi&&typeof d.midi==="object"){MAP={};for(const [n,k] of Object.entries(d.midi))if(NAMES[k])MAP[+n]=k;try{localStorage.setItem(MK,JSON.stringify(MAP))}catch(e){}renderLearn()}
+  view=curIdx();renderAll();$("saveNote").textContent="Копия загружена.";
+ }catch(err){$("saveNote").textContent="Не получилось прочитать файл. Нужна копия, скачанная из этого приложения."}
+ e.target.value="";
+});
+
+/* offline */
+if("serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
