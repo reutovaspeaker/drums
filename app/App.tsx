@@ -61,8 +61,22 @@ export default function App() {
     web.current?.injectJavaScript(`window.padDevices&&window.padDevices(${JSON.stringify(names)});true;`);
   }
 
+  async function setReminders(on: boolean, time: string, skipToday: boolean) {
+    if (!PadMidi) return;
+    if (!on) {
+      PadMidi.cancelReminders();
+      return;
+    }
+    const granted = await PadMidi.requestNotifications().catch(() => false);
+    if (granted) {
+      const [h, m] = time.split(':').map((x) => parseInt(x, 10));
+      PadMidi.scheduleReminders(h || 0, m || 0, 'Барабаны', 'Может, потренируемся?', skipToday);
+    }
+    web.current?.injectJavaScript(`window.remindStatus&&window.remindStatus(${granted ? 'true' : 'false'});true;`);
+  }
+
   function onMessage(e: WebViewMessageEvent) {
-    let msg: { type?: string; data?: string };
+    let msg: { type?: string; data?: string; on?: boolean; time?: string; skipToday?: boolean };
     try {
       msg = JSON.parse(e.nativeEvent.data);
     } catch {
@@ -74,6 +88,8 @@ export default function App() {
       note('Ошибка страницы: ' + msg.data);
     } else if (msg.type === 'midi-start') {
       sendDevices(PadMidi ? PadMidi.start() : []);
+    } else if (msg.type === 'remind') {
+      setReminders(msg.on === true, msg.time ?? '19:00', msg.skipToday === true);
     } else if (msg.type === 'midi-bt') {
       PadMidi?.showBluetooth().catch(() => {});
     } else if (msg.type === 'export' && typeof msg.data === 'string') {

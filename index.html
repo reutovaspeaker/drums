@@ -130,6 +130,8 @@ body[data-view=play] :is(header,main,.lower,#vSet),body[data-view=settings] :is(
 .wizbar .wb{display:flex;gap:8px}
 .wizbar[hidden]{display:none}
 .settings h3{font-size:17px;margin-top:6px}
+#rTime{font:16px "Golos Text",sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#remCard[hidden]{display:none}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
 .sgrid .midi{margin:0}
 @media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr)}.bar .lab{text-align:left}.bar .cap{grid-column:1}.wk{grid-template-columns:minmax(0,1fr)}}
@@ -224,6 +226,12 @@ body[data-view=play] :is(header,main,.lower,#vSet),body[data-view=settings] :is(
   <div class="card midi">
    <h3>Как держать руки</h3>
    <p class="hands"><b>Руки на пэде:</b> правый указательный играет закрытый хэт (Closed Hat), левый средний малый (Snare Hit), левый указательный бочку (Kick 1) прямо под ним. Тарелки и томы правой рукой сверху. Хлопка на пэде нет, вместо него бей Snare Rim. На установке потом так же: правая рука хэт, левая малый, правая нога бочка.</p>
+  </div>
+  <div class="card midi" id="remCard" hidden>
+   <h3>Напоминание</h3>
+   <label class="tg"><input type="checkbox" id="rOn"> Напоминать каждый день «Может, потренируемся?»</label>
+   <div class="row"><label class="tg" for="rTime">Время</label><input type="time" id="rTime" value="19:00"></div>
+   <p class="foot" id="rNote" style="margin:0">Если в этот день занятие уже отмечено, напоминание не придёт.</p>
   </div>
   <div class="card midi">
    <h3>Прогресс</h3>
@@ -519,7 +527,7 @@ $("dBlocks").addEventListener("change",e=>{
  const D=dayOf(view),r=S[view]||{b:D.bl.map(()=>false),date:null};
  r.b=D.bl.map((_,j)=>j===k?e.target.checked:!!r.b[j]);
  r.date=r.b.every(Boolean)?(r.date||today()):null;
- S[view]=r;persist();
+ S[view]=r;persist();sendRemind();
  const p=playing;renderStats();renderWeeks();
  const li=e.target.closest(".blk");li.classList.toggle("done",e.target.checked);
  if(r.b.every(Boolean)&&!p)renderDay();
@@ -635,6 +643,22 @@ $("fImp").addEventListener("change",async e=>{
  e.target.value="";
 });
 
+/* напоминания (только в приложении для iPhone) */
+const RK="drum-remind-v1";
+function sendRemind(){
+ if(!APP)return;
+ let r={on:false,time:"19:00"};try{r=Object.assign(r,JSON.parse(localStorage.getItem(RK)||"{}"))}catch(e){}
+ const done=Object.entries(S).some(([k,v])=>v&&v.date===today()&&isDone(+k));
+ toApp({type:"remind",on:!!r.on,time:r.time,skipToday:done});
+}
+if(APP){
+ $("remCard").hidden=false;
+ try{const r=JSON.parse(localStorage.getItem(RK)||"{}");$("rOn").checked=!!r.on;if(r.time)$("rTime").value=r.time}catch(e){}
+ const saveR=()=>{try{localStorage.setItem(RK,JSON.stringify({on:$("rOn").checked,time:$("rTime").value||"19:00"}))}catch(e){}sendRemind()};
+ $("rOn").addEventListener("change",saveR);$("rTime").addEventListener("change",saveR);
+ window.remindStatus=ok=>{if(!ok&&$("rOn").checked){$("rOn").checked=false;try{localStorage.setItem(RK,JSON.stringify({on:false,time:$("rTime").value}))}catch(e){}$("rNote").textContent="Уведомления запрещены. Разреши их в Настройках iPhone → Барабаны → Уведомления и включи снова."}};
+ sendRemind();
+}
 route();
 /* offline */
 if(!APP&&"serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));

@@ -2,6 +2,7 @@ import ExpoModulesCore
 import CoreMIDI
 import CoreAudioKit
 import UIKit
+import UserNotifications
 
 // Принимает MIDI с любого подключённого контроллера (USB‑C или Bluetooth MIDI)
 // и отправляет в JS события onNote { note, velocity } и onDevices { names }.
@@ -49,6 +50,38 @@ public class PadMidiModule: Module {
       top.present(nav, animated: true)
       promise.resolve(nil)
     }.runOnQueue(.main)
+
+    // Локальные напоминания: сервер и push-сертификаты не нужны, работает с бесплатной подписью.
+    AsyncFunction("requestNotifications") { (promise: Promise) in
+      UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+        promise.resolve(granted)
+      }
+    }
+
+    // Ставит напоминания на ближайшие 14 дней в hour:minute. skipToday — сегодня уже позанимались.
+    Function("scheduleReminders") { (hour: Int, minute: Int, title: String, body: String, skipToday: Bool) in
+      let center = UNUserNotificationCenter.current()
+      center.removePendingNotificationRequests(withIdentifiers: (0..<14).map { "practice-\($0)" })
+      let cal = Calendar.current
+      let now = Date()
+      for day in 0..<14 {
+        if day == 0 && skipToday { continue }
+        guard let date = cal.date(byAdding: .day, value: day, to: now),
+              let fire = cal.date(bySettingHour: hour, minute: minute, second: 0, of: date),
+              fire > now else { continue }
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
+        center.add(UNNotificationRequest(identifier: "practice-\(day)", content: content, trigger: trigger))
+      }
+    }
+
+    Function("cancelReminders") {
+      UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: (0..<14).map { "practice-\($0)" })
+    }
 
     OnDestroy {
       if self.started {

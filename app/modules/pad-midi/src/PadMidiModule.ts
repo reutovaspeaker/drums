@@ -6,6 +6,9 @@ declare class PadMidiModule extends NativeModule<PadMidiModuleEvents> {
   start(): string[];
   devices(): string[];
   showBluetooth(): Promise<void>;
+  requestNotifications(): Promise<boolean>;
+  scheduleReminders(hour: number, minute: number, title: string, body: string, skipToday: boolean): void;
+  cancelReminders(): void;
 }
 
 // null в Expo Go и на платформах без модуля.
