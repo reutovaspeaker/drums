@@ -495,9 +495,12 @@ function handleNote(note){
  if(wiz>=0){for(const n of Object.keys(wizNew))if(wizNew[n]===wiz)delete wizNew[n];wizNew[note]=wiz;flashI(wiz);wizNext();return}
  if(POS[note]!=null&&!learnK){hit(+POS[note]);return}
  if(learnK){delete POS[note];try{localStorage.setItem(PK,JSON.stringify(POS))}catch(e){}for(const x of Object.keys(MAP))if(MAP[x]===learnK)delete MAP[x];MAP[note]=learnK;try{localStorage.setItem(MK,JSON.stringify(MAP))}catch(e){}$("mStat").textContent="Пэд "+note+" теперь «"+NAMES[learnK]+"».";learnK=null;renderLearn();return}
- const k=MAP[note]||GM[note];if(!k)return;
- const i=padIdx(k,note);
+ const k=MAP[note]||GM[note];
+ const i=k?padIdx(k,note):null;
  if(i!=null){hit(i);return}
+ // Нота без места на схеме (например, хлопок): в режиме ханга всё равно играем ноту ханга.
+ if(MODE==="hang"){hit(note%16);return}
+ if(!k)return;
  try{ctx();if(ac.state==="suspended")ac.resume();SND[k](ac.currentTime+0.005)}catch(e){}
 }
 window.padNote=(note,vel)=>{if(vel>0){unlock();handleNote(note)}};
