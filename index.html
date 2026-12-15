@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Барабаны каждый день</title>
-<meta name="description" content="Самоучитель по барабанам: 56 дней по 10–15 минут, драм-плеер, метроном и подключение MIDI-пэда.">
+<meta name="description" content="Самоучитель по барабанам: 84 дня по 10–15 минут, драм-плеер, метроном и подключение MIDI-пэда.">
 <meta name="theme-color" content="#c8102e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -26,7 +26,7 @@ h1,h2,h3{font-family:Unbounded,"Golos Text",system-ui,sans-serif;line-height:1.0
 .band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
-header{background:var(--red);color:#fff;padding-top:max(clamp(22px,3.5vw,48px),calc(env(safe-area-inset-top,0px) + 16px))!important}
+header{background:var(--red);color:#fff}
 body{padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 header .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between}
 header h1{font-size:clamp(30px,5vw,50px);font-weight:800}
@@ -81,7 +81,7 @@ button.pri{background:var(--red);color:#fff;border-color:var(--red)}
 .vol input[type=range]{flex:1 1 120px;accent-color:var(--red);height:44px}
 .legend{font-size:14px;color:var(--mut);margin-top:12px}
 /* lower */
-.lower .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px}
+.lower .wrap{display:block}
 @media(max-width:900px){.lower .wrap{grid-template-columns:minmax(0,1fr)}}
 .lower h2{font-size:clamp(20px,2.2vw,26px);margin-bottom:14px}
 .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:#1d1a1f;padding:14px;border-radius:16px}
@@ -117,20 +117,36 @@ button.pri{background:var(--red);color:#fff;border-color:var(--red)}
 .learn button{min-height:40px;padding:0 10px;font-size:14px;border-left:6px solid var(--c)}
 .learn button.on{outline:3px solid var(--acc)}
 .bk{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#1d1a1f;padding:calc(env(safe-area-inset-top,0px) + 6px) max(4vw,12px) 6px}
+.tabs a{min-height:44px;display:grid;place-items:center;color:#fff;text-decoration:none;font-weight:600;border-radius:10px}
+.tabs a.on{background:var(--red)}
+body[data-view=play]{background:#141116}
+body[data-view=play] :is(header,main,.lower,#vSet),body[data-view=settings] :is(header,main,.lower,#vPlay),body[data-view=learn] :is(#vPlay,#vSet){display:none}
+.play{min-height:calc(100dvh - 60px);padding:16px max(4vw,16px) 24px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.play .mode{margin:0}
+.play .pad{width:min(100%,calc(100dvh - 190px),680px);padding:10px;gap:10px;background:transparent}
+.play .pad div{font-size:clamp(12px,2.6vw,17px)}
+.wizbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;color:#fff;text-align:center}
+.wizbar .wb{display:flex;gap:8px}
+.wizbar[hidden]{display:none}
+.settings h3{font-size:17px;margin-top:6px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.sgrid .midi{margin:0}
 @media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr)}.bar .lab{text-align:left}.bar .cap{grid-column:1}.wk{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body>
+<body data-view="learn">
+<nav class="tabs" id="tabs"><a href="#learn" data-v="learn">Урок</a><a href="#play" data-v="play">Игра</a><a href="#settings" data-v="settings">Настройки</a></nav>
 <header class="band">
  <div class="wrap">
   <div>
    <h1>Барабаны каждый день</h1>
-   <p>56 дней по 10–15 минут. Разминка, грув или сбивка, шаг к песне. Начинаем на пэде, потом переносим на установку.</p>
+   <p><span id="sDays">84 дня</span> по 10–15 минут. Разминка, грув или сбивка, шаг к песне. Начинаем на пэде, потом переносим на установку.</p>
   </div>
   <div class="stats">
    <div class="stat"><b id="sStreak">0</b><span>дней подряд</span></div>
-   <div class="stat"><b id="sDone">0</b><span>из 56 пройдено</span></div>
+   <div class="stat"><b id="sDone">0</b><span id="sOf">из 84 пройдено</span></div>
   </div>
  </div>
  <div class="wrap"><div class="prog"><i id="sBar" style="width:0"></i></div></div>
@@ -164,10 +180,6 @@ button.pri{background:var(--red);color:#fff;border-color:var(--red)}
     <label class="tg"><input type="checkbox" id="cCount" checked> Отсчёт 4 удара</label>
     <label class="tg"><input type="checkbox" id="cMute"> Только метроном</label>
    </div>
-   <div class="ctl vol">
-    <label class="tg" for="vDrum">Громкость барабанов</label><input type="range" id="vDrum" min="0" max="100" value="85">
-    <label class="tg" for="vClick">Громкость метронома</label><input type="range" id="vClick" min="0" max="100" value="35">
-   </div>
    <div class="bars" id="pBars"></div>
    <p class="legend">Каждая клетка это шестнадцатая. Счёт: <b>1 и 2 и 3 и 4 и</b> приходится на первую, третью, пятую клетку и так далее. Включи «Только метроном», когда бит уже в руках, и играй только по клику.</p>
   </section>
@@ -177,24 +189,44 @@ button.pri{background:var(--red);color:#fff;border-color:var(--red)}
 <section class="band lower">
  <div class="wrap">
   <div>
-   <h2>Раскладка пэда</h2>
-   <div class="mode" role="group" aria-label="Звук пэда"><button type="button" id="mDrum" class="on">Барабаны</button><button type="button" id="mHang">Ханг</button></div>
-   <div class="pad" id="pad"></div>
-   <p class="foot" id="padHint">Пэды на схеме можно нажимать пальцем, чтобы послушать звук.</p>
-   <p class="hands"><b>Руки на пэде:</b> правый указательный играет закрытый хэт (Closed Hat), левый средний малый (Snare Hit), левый указательный бочку (Kick 1) прямо под ним. Тарелки и томы правой рукой сверху. Хлопка на пэде нет, вместо него бей Snare Rim. На установке потом так же: правая рука хэт, левая малый, правая нога бочка.</p>
-   <div class="midi card">
-    <h3 style="font-size:17px">Пэд через MIDI</h3>
-    <p class="st" id="mStat">Подключи M-Vave по USB (или Bluetooth MIDI) и нажми кнопку. Тогда пэд будет звучать прямо здесь, без других приложений.</p>
-    <div class="row"><button class="pri" id="bMidi" type="button">Подключить пэд</button></div>
-    <p class="foot" style="margin:0">Чтобы назначить звук: нажми название ниже, потом ударь по нужному пэду. Работает в Chrome, Edge и на Android. Safari и iPhone MIDI в браузере не поддерживают, там подключай пэд к GarageBand.</p>
-    <div class="row"><button type="button" id="bWiz">Настроить пэды по порядку</button><button type="button" id="bWizSkip" hidden>Пропустить</button><button type="button" id="bWizStop" hidden>Готово</button></div>
-    <p class="foot" style="margin:0">Если пэды звучат не на своих местах (например, по Bluetooth), нажми «Настроить пэды по порядку» и ударь по каждому подсвеченному пэду.</p>
-    <div class="learn" id="learn"></div>
-   </div>
-  </div>
-  <div>
    <h2>Курс по неделям</h2>
    <div class="weeks" id="weeks"></div>
+  </div>
+ </div>
+</section>
+
+<section id="vPlay" class="play" aria-label="Игра">
+ <div class="mode" role="group" aria-label="Звук пэда"><button type="button" id="mDrum" class="on">Барабаны</button><button type="button" id="mHang">Ханг</button></div>
+ <div class="wizbar" id="wizBar" hidden><span id="wizTxt"></span><span class="wb"><button type="button" id="bWizSkip">Пропустить</button><button type="button" id="bWizStop">Готово</button></span></div>
+ <div class="pad" id="pad"></div>
+</section>
+
+<section id="vSet" class="band settings" aria-label="Настройки">
+ <div class="wrap sgrid">
+  <div class="card midi">
+   <h3>Подключение пэда</h3>
+   <p class="st" id="mStat">Подключи M-Vave по USB (или Bluetooth MIDI) и нажми кнопку. Тогда пэд будет звучать прямо здесь, без других приложений.</p>
+   <div class="row"><button class="pri" id="bMidi" type="button">Подключить пэд</button></div>
+   <h3>Раскладка</h3>
+   <p class="foot" style="margin:0">Если пэды звучат не на своих местах (например, по Bluetooth), нажми кнопку и по очереди ударь по каждому подсвеченному пэду. Это нужно сделать один раз.</p>
+   <div class="row"><button type="button" id="bWiz">Настроить пэды по порядку</button></div>
+  </div>
+  <div class="card midi">
+   <h3>Громкость</h3>
+   <div class="ctl vol">
+    <label class="tg" for="vDrum">Барабаны и ханг</label><input type="range" id="vDrum" min="0" max="100" value="85">
+    <label class="tg" for="vClick">Метроном</label><input type="range" id="vClick" min="0" max="100" value="35">
+   </div>
+   <h3>Звук на отдельный пэд</h3>
+   <p class="foot" id="learnFoot" style="margin:0">Чтобы назначить звук: нажми название ниже, потом ударь по нужному пэду. Работает в Chrome, Edge и на Android. Safari и iPhone MIDI в браузере не поддерживают, там подключай пэд к GarageBand.</p>
+   <div class="learn" id="learn"></div>
+  </div>
+  <div class="card midi">
+   <h3>Как держать руки</h3>
+   <p class="hands"><b>Руки на пэде:</b> правый указательный играет закрытый хэт (Closed Hat), левый средний малый (Snare Hit), левый указательный бочку (Kick 1) прямо под ним. Тарелки и томы правой рукой сверху. Хлопка на пэде нет, вместо него бей Snare Rim. На установке потом так же: правая рука хэт, левая малый, правая нога бочка.</p>
+  </div>
+  <div class="card midi">
+   <h3>Прогресс</h3>
    <p class="foot" id="saveNote">Прогресс хранится в этом браузере на этом устройстве. Чтобы перенести его на другое устройство, скачай копию и загрузи её там.</p>
    <div class="bk"><button id="bExp" type="button">Скачать копию прогресса</button><button id="bImp" type="button">Загрузить копию</button><input type="file" id="fImp" accept="application/json,.json" hidden></div>
   </div>
@@ -223,17 +255,25 @@ const P={
  ride:{n:"Бит на райде",rd:H8,sn:S24,bd:"x.....x...x....."},
  tom4:{n:"Малый и напольный",sn:"x.x.x.x.xx..xx..",ft:"..........xx..xx"},
  tsp:{n:"Мощный бит с тарелкой",cr:"x.......x.......",hh:"..x.x.x...x.x.x.",sn:S24,bd:"x.....x.x.x....."},
+ hip:{n:"Хип-хоп бит",hh:H8,sn:S24,bd:"x.....x.x......."},
+ ang:{n:"Рок-баллада",hh:H8,sn:S24,bd:"x.......x.x...x."},
+ fc:{n:"Бит с двойной бочкой",hh:H8,sn:S24,bd:"x.x.....x.x....."},
+ funk:{n:"Фанк шестнадцатыми",hh:"xxxxxxxxxxxxxxxx",sn:"....x..x.x..x...",bd:"x..x..x...x....."},
  tom5:{n:"Сбивка по всей установке",sn:"x.x.xxxx........",t1:"........xx.x....",ft:"............xxxx"}
 };
 const W=[
  {t:"Пульс и счёт",w:"Одиночные удары П Л П Л четвертями, ровно под метроном. Считай вслух «раз, два, три, четыре».",g:"wwry",f:"q4",b0:60,b1:81,s:{n:"We Will Rock You",a:"Queen",x:"Топ-топ-хлоп: две бочки и хлопок. Самый простой ритм в мире, зато учит держать пульс."}},
- {t:"Базовый рок-бит",w:"Одиночные удары восьмыми: П Л П Л П Л П Л на каждый щелчок по два удара.",g:"rock",f:"s8",b0:60,b1:100,s:{n:"Billie Jean",a:"Michael Jackson",x:"Чистый базовый бит: хэт восьмыми, бочка на 1 и 3, малый на 2 и 4. Оригинал около 117 ударов в минуту."}},
- {t:"Бочка между долями",w:"Двойки П П Л Л восьмыми. Оба удара одной руки одинаково громко.",g:"bib",f:"s16",b0:65,b1:94,s:{n:"Back in Black",a:"AC/DC",x:"Упрощённый бит в духе песни: добавляется бочка на «и» после третьей доли. Оригинал около 94."}},
+ {t:"Базовый рок-бит",w:"Одиночные удары восьмыми: П Л П Л П Л П Л, на каждый щелчок по два удара.",g:"rock",f:"s8",b0:60,b1:100,s:{n:"Billie Jean",a:"Michael Jackson",x:"Чистый базовый бит: хэт восьмыми, бочка на 1 и 3, малый на 2 и 4. Оригинал около 117 ударов в минуту."}},
+ {t:"Хип-хоп грув",w:"Двойки П П Л Л восьмыми. Оба удара одной руки одинаково громко.",g:"hip",f:"s16",b0:65,b1:95,s:{n:"Последний раз",a:"Мальчишник",x:"Качающий бит 90-х: вторая бочка перед третьей долей. Упрощённый бит в духе песни."}},
+ {t:"Бочка между долями",w:"Двойки П П Л Л восьмыми, потом Л Л П П.",g:"bib",f:"tom1",b0:65,b1:94,s:{n:"Back in Black",a:"AC/DC",x:"Бочка на «и» после третьей доли и первая сбивка по томам. Оригинал около 94. Упрощённый бит."}},
  {t:"Бочка на каждую долю",w:"Акценты: громкий удар на «раз», три тихих. П Л П Л, потом с левой руки.",g:"sna",f:"tom1",b0:70,b1:110,s:{n:"Seven Nation Army",a:"The White Stripes",x:"Куплет держится на ровной бочке, в припеве добавляем малый и хэт. Упрощённый вариант."}},
  {t:"Открытый хэт",w:"Парадидл П Л П П Л П Л Л медленно, по четыре раза подряд.",g:"ao",f:"tom2",b0:70,b1:108,s:{n:"Another One Bites the Dust",a:"Queen",x:"Бочка на каждую долю и открытый хэт перед «раз». Упрощённый бит в духе песни."}},
- {t:"Медленный и тяжёлый",w:"Парадидл с акцентом на первый удар каждой группы.",g:"zom",f:"tom3",b0:65,b1:84,s:{n:"Zombie",a:"The Cranberries",x:"Медленная песня, где важно не спешить. Оригинал около 84. Упрощённый бит."}},
- {t:"Райд и смена частей",w:"Одиночные шестнадцатые П Л П Л по 30 секунд, отдых, ещё раз.",g:"ride",f:"tom4",b0:70,b1:110,s:{n:"Звезда по имени Солнце",a:"Кино",x:"Куплет играем на хэте (бит недели 2), припев переносим на райд. Упрощённый бит в духе песни."}},
- {t:"Сбивки по всей установке",w:"Смесь: восьмые, двойки, парадидл по 4 такта каждое без остановки.",g:"tsp",f:"tom5",b0:75,b1:117,s:{n:"Smells Like Teen Spirit",a:"Nirvana",x:"Мощный бит с тарелкой и сбивки по томам. Самая сложная песня курса. Упрощённый вариант, оригинал около 117."}}
+ {t:"Русский рок",w:"Парадидл с акцентом на первый удар каждой группы.",g:"ang",f:"tom2",b0:65,b1:100,s:{n:"А мы не ангелы, парень",a:"Алексей Понамарёв",x:"Рок-баллада с бочкой перед «и» четвёртой доли. Упрощённый бит в духе песни."}},
+ {t:"Медленный и тяжёлый",w:"Одиночные шестнадцатые П Л П Л по 30 секунд, отдых, ещё раз.",g:"zom",f:"tom3",b0:65,b1:84,s:{n:"Zombie",a:"The Cranberries",x:"Медленная песня, где важно не спешить. Оригинал около 84. Упрощённый бит."}},
+ {t:"Энергичный рок",w:"Шестнадцатые с акцентом на каждую первую ноту из четырёх.",g:"fc",f:"tom3",b0:75,b1:118,s:{n:"The Final Countdown",a:"Europe",x:"Бочка парами на «раз-и» и «три-и», в конце фраз сбивки по томам. Оригинал около 118. Упрощённый бит."}},
+ {t:"Райд и смена частей",w:"Флэм: оба пальца почти вместе, левый чуть раньше и тише. По 8 флэмов с каждой руки.",g:"ride",f:"tom4",b0:70,b1:110,s:{n:"Звезда по имени Солнце",a:"Кино",x:"Куплет играем на хэте (бит недели 2), припев переносим на райд. Упрощённый бит в духе песни."}},
+ {t:"Сбивки по всей установке",w:"Смесь: восьмые, двойки, парадидл по 4 такта каждое без остановки.",g:"tsp",f:"tom5",b0:75,b1:117,s:{n:"Smells Like Teen Spirit",a:"Nirvana",x:"Мощный бит с тарелкой и сбивки по томам. Оригинал около 117. Упрощённый вариант."}},
+ {t:"Фанк",w:"Шестнадцатые одной правой рукой по хэту 1 минуту, потом с акцентом на каждую вторую ноту.",g:"funk",f:"tom5",b0:70,b1:115,s:{n:"Uptown Funk",a:"Mark Ronson, Bruno Mars",x:"Финал курса: хэт шестнадцатыми и малый вне сильных долей. Оригинал около 115. Упрощённый бит."}}
 ];
 const mid=(a,b)=>Math.round((a+b)/2/5)*5;
 function dayOf(i){
@@ -241,8 +281,8 @@ function dayOf(i){
  const warm=(m)=>["Разминка",m,w.w+" На пэде: П — правый указательный по Snare Hit, Л — левый указательный по соседнему Snare Rim. Удары обеих рук должны звучать одинаково громко."];
  let t,lead,bl,seq,bpm;
  if(i===0){t="Знакомство с пэдом";lead="Сегодня просто настраиваемся и слушаем первый ритм.";
-  bl=[["Подключи пэд",4,"Подключи M-Vave к приложению с барабанами, выбери акустическую установку. Нажми каждый из 16 пэдов и послушай звуки."],
-      ["Найди звуки",5,"По схеме внизу страницы найди бочку (Kick 1), малый (Snare Hit) и закрытый хэт (Closed Hat). Поставь на них пальцы, как там написано. Потом найди тарелки и томы."],
+  bl=[["Подключи пэд",4,"Во вкладке «Настройки» подключи пэд кабелем или по Bluetooth. Если звуки не на своих местах, там же нажми «Настроить пэды по порядку». Потом во вкладке «Игра» нажми каждый из 16 пэдов и послушай звуки."],
+      ["Найди звуки",5,"Во вкладке «Игра» по схеме найди бочку (Kick 1), малый (Snare Hit) и закрытый хэт (Closed Hat). Поставь на них пальцы, как там написано. Потом найди тарелки и томы."],
       ["Первый ритм",4,"Нажми «Играть» и подыгрывай: бочка на «раз» и «два», хлопок на «три». Пять раз по кругу."]];
   seq=[g];bpm=w.b0;}
  else if(d===0){t="Новый грув: "+g.n;lead="Учим бит недели медленно, по частям.";
@@ -288,6 +328,7 @@ function streak(){
  return n;
 }
 function renderStats(){
+ $("sOf").textContent="из "+N+" пройдено";$("sDays").textContent=N+" "+(N%10===1&&N%100!==11?"день":N%10>=2&&N%10<=4&&(N%100<10||N%100>=20)?"дня":"дней");
  let done=0;for(let i=0;i<N;i++)if(isDone(i))done++;
  $("sDone").textContent=done;$("sStreak").textContent=streak();$("sBar").style.width=(done/N*100)+"%";
 }
@@ -448,6 +489,14 @@ $("dBlocks").addEventListener("change",e=>{
 });
 
 renderAll();
+function route(){
+ const v=(location.hash||"").slice(1),view=["play","settings"].includes(v)?v:"learn";
+ document.body.dataset.view=view;
+ document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===view));
+ if(view!=="play"&&wiz>=0)wizEnd(Object.keys(wizNew).length>0);
+ window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
 
 /* MIDI */
 const GM={35:"bd",36:"bd",37:"ss",38:"sn",40:"rs",39:"cp",54:"cp",42:"hh",22:"hh",44:"ph",21:"ph",23:"oh",24:"oh",25:"oh",26:"oh",46:"oh",49:"cr",55:"sp",57:"cr",52:"cr",58:"cr",51:"rd",53:"rd",59:"rd",56:"rd",48:"t1",50:"t1",47:"t2",45:"t3",43:"ft",41:"ft",28:"ft",29:"ft"};
@@ -478,17 +527,17 @@ const PK="drum-padpos-v1";let POS={};try{POS=JSON.parse(localStorage.getItem(PK)
 let wiz=-1,wizNew={};
 function wizShow(){
  document.querySelectorAll("#pad div.wiz").forEach(d=>d.classList.remove("wiz"));
- const on=wiz>=0;$("bWiz").hidden=on;$("bWizSkip").hidden=!on;$("bWizStop").hidden=!on;
+ const on=wiz>=0;$("wizBar").hidden=!on;
  if(!on)return;
  const el=document.querySelector(`#pad div[data-i="${wiz}"]`);if(el)el.classList.add("wiz");
- $("mStat").textContent="Ударь по пэду «"+PAD[wiz][1]+"» ("+(wiz+1)+" из 16).";
+ $("wizTxt").textContent="Ударь по пэду «"+PAD[wiz][1]+"» ("+(wiz+1)+" из 16).";
 }
 function wizEnd(save){
  if(save){const used=new Set(Object.values(wizNew));for(const n of Object.keys(POS))if(used.has(POS[n]))delete POS[n];Object.assign(POS,wizNew);try{localStorage.setItem(PK,JSON.stringify(POS))}catch(e){}$("mStat").textContent="Пэды настроены. Стучи!"}
  wiz=-1;wizShow();
 }
 function wizNext(){wiz++;if(wiz>=16)wizEnd(true);else wizShow()}
-$("bWiz").addEventListener("click",()=>{wizNew={};wiz=0;wizShow()});
+$("bWiz").addEventListener("click",()=>{wizNew={};wiz=0;location.hash="#play";wizShow()});
 $("bWizSkip").addEventListener("click",wizNext);
 $("bWizStop").addEventListener("click",()=>wizEnd(Object.keys(wizNew).length>0));
 const _rp=renderPad;renderPad=function(){_rp();wizShow()};
@@ -506,7 +555,7 @@ function handleNote(note){
 }
 window.padNote=(note,vel)=>{if(vel>0){unlock();handleNote(note)}};
 window.padDevices=names=>{$("mStat").textContent=names.length?"Подключено: "+names.join(", ")+". Стучи!":"Пэд не найден. Подключи M-Vave кабелем USB‑C или нажми «Подключить по Bluetooth»."};
-if(APP){const bt=document.createElement("button");bt.type="button";bt.id="bBt";bt.textContent="Подключить по Bluetooth";bt.addEventListener("click",()=>toApp({type:"midi-bt"}));$("bMidi").after(bt);$("bMidi").textContent="Обновить подключение";document.querySelector(".midi .foot").textContent="Чтобы назначить звук: нажми название ниже, потом ударь по нужному пэду.";toApp({type:"midi-start"})}
+if(APP){const bt=document.createElement("button");bt.type="button";bt.id="bBt";bt.textContent="Подключить по Bluetooth";bt.addEventListener("click",()=>toApp({type:"midi-bt"}));$("bMidi").after(bt);$("bMidi").textContent="Обновить подключение";$("learnFoot").textContent="Чтобы назначить звук: нажми название ниже, потом ударь по нужному пэду.";toApp({type:"midi-start"})}
 // iPhone: Web Audio по умолчанию молчит в беззвучном режиме. Просим «воспроизведение»
 // и держим тихую дорожку <audio>, которая переключает звук на динамик.
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
@@ -549,6 +598,7 @@ $("fImp").addEventListener("change",async e=>{
  e.target.value="";
 });
 
+route();
 /* offline */
 if(!APP&&"serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
