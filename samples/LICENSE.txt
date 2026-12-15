@@ -1,0 +1,4 @@
+Звуки барабанов: набор «Sixties Rock» из коллекции drum_sklad (https://github.com/psemiletov/drum_sklad),
+выпущенной в общественное достояние. Исходные записи: Scott McLean, Ludwig Oyster Blue Pearl Drum Kit,
+распространяются бесплатно для любого использования («free use»).
+Файлы обрезаны, сведены в моно 32 кГц и нормализованы по пику.
