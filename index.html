@@ -42,7 +42,8 @@ main .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24
 .kick{color:var(--red2);font-weight:600;font-size:15px;margin:0 0 6px}
 .card h2{font-size:clamp(22px,2.6vw,30px);font-weight:800}
 .lead{color:var(--mut);margin:10px 0 18px}
-.nav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.nav button{padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 button{font:600 15px "Golos Text",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--ink);cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button.pri{background:var(--red);color:#fff;border-color:var(--red)}
@@ -145,9 +146,9 @@ button.pri{background:var(--red);color:#fff;border-color:var(--red)}
    <div class="note" id="dNote" hidden></div>
    <p class="song" id="dSong"></p>
    <div class="nav">
-    <button id="bPrev" type="button">← Предыдущий</button>
-    <button id="bToday" type="button">К текущему</button>
-    <button id="bNext" type="button">Следующий →</button>
+    <button id="bPrev" type="button" aria-label="Предыдущий день">← Назад</button>
+    <button id="bToday" type="button" aria-label="К текущему дню">Сегодня</button>
+    <button id="bNext" type="button" aria-label="Следующий день">Вперёд →</button>
    </div>
   </section>
 
@@ -237,7 +238,7 @@ const W=[
 const mid=(a,b)=>Math.round((a+b)/2/5)*5;
 function dayOf(i){
  const wi=Math.floor(i/7),d=i%7,w=W[wi],g=P[w.g],f=P[w.f],pw=W[Math.max(0,wi-1)];
- const warm=(m)=>["Разминка",m,w.w];
+ const warm=(m)=>["Разминка",m,w.w+" На пэде: П — правый указательный по Snare Hit, Л — левый указательный по соседнему Snare Rim. Удары обеих рук должны звучать одинаково громко."];
  let t,lead,bl,seq,bpm;
  if(i===0){t="Знакомство с пэдом";lead="Сегодня просто настраиваемся и слушаем первый ритм.";
   bl=[["Подключи пэд",4,"Подключи M-Vave к приложению с барабанами, выбери акустическую установку. Нажми каждый из 16 пэдов и послушай звуки."],
