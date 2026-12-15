@@ -92,6 +92,8 @@ export default function App() {
         mediaPlaybackRequiresUserAction={false}
         allowsInlineMediaPlayback
         bounces={false}
+        contentInsetAdjustmentBehavior="never"
+        automaticallyAdjustContentInsets={false}
         webviewDebuggingEnabled
         injectedJavaScriptBeforeContentLoaded={BOOT_JS}
         onError={(e) => note('Не загрузилось: ' + e.nativeEvent.description + ' (' + e.nativeEvent.code + ')')}

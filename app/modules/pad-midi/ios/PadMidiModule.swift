@@ -87,6 +87,7 @@ public class PadMidiModule: Module {
     let count = MIDIGetNumberOfSources()
     for i in 0..<count {
       let src = MIDIGetSource(i)
+      if isNetworkSession(src) { continue }
       // Повторное подключение того же источника безвредно.
       MIDIPortConnectSource(inputPort, src, nil)
     }
@@ -98,12 +99,31 @@ public class PadMidiModule: Module {
     let count = MIDIGetNumberOfSources()
     for i in 0..<count {
       let src = MIDIGetSource(i)
+      if isNetworkSession(src) { continue }
       var name: Unmanaged<CFString>?
       if MIDIObjectGetStringProperty(src, kMIDIPropertyDisplayName, &name) == noErr, let n = name {
         names.append(n.takeRetainedValue() as String)
       }
     }
     return names
+  }
+
+  // Встроенный в iOS сетевой MIDI («Network Session 1») — это не пэд, пропускаем.
+  private func isNetworkSession(_ src: MIDIEndpointRef) -> Bool {
+    var owner: Unmanaged<CFString>?
+    var entity = MIDIEntityRef()
+    var device = MIDIDeviceRef()
+    if MIDIEndpointGetEntity(src, &entity) == noErr, MIDIEntityGetDevice(entity, &device) == noErr,
+       MIDIObjectGetStringProperty(device, kMIDIPropertyDriverOwner, &owner) == noErr,
+       let o = owner?.takeRetainedValue() as String?, o.contains("AppleMIDIRTPDriver") {
+      return true
+    }
+    var name: Unmanaged<CFString>?
+    if MIDIObjectGetStringProperty(src, kMIDIPropertyDisplayName, &name) == noErr,
+       let n = name?.takeRetainedValue() as String? {
+      return n.hasPrefix("Network Session") || n.hasPrefix("Сетевой сеанс")
+    }
+    return false
   }
 
   // Universal MIDI Packet, MIDI 1.0 channel voice (message type 0x2):

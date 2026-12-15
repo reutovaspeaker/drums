@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Барабаны каждый день</title>
 <meta name="description" content="Самоучитель по барабанам: 56 дней по 10–15 минут, драм-плеер, метроном и подключение MIDI-пэда.">
 <meta name="theme-color" content="#c8102e">
@@ -25,7 +25,9 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui
 h1,h2,h3{font-family:Unbounded,"Golos Text",system-ui,sans-serif;line-height:1.05;margin:0}
 .band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-header{background:var(--red);color:#fff}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+header{background:var(--red);color:#fff;padding-top:max(clamp(22px,3.5vw,48px),calc(env(safe-area-inset-top,0px) + 16px))!important}
+body{padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 header .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between}
 header h1{font-size:clamp(30px,5vw,50px);font-weight:800}
 header p{margin:8px 0 0;opacity:.9;max-width:60ch}
@@ -455,10 +457,21 @@ function handleNote(note){
  if(i!=null){hit(i);return}
  try{ctx();if(ac.state==="suspended")ac.resume();SND[k](ac.currentTime+0.005)}catch(e){}
 }
-window.padNote=(note,vel)=>{if(vel>0)handleNote(note)};
+window.padNote=(note,vel)=>{if(vel>0){unlock();handleNote(note)}};
 window.padDevices=names=>{$("mStat").textContent=names.length?"Подключено: "+names.join(", ")+". Стучи!":"Пэд не найден. Подключи M-Vave кабелем USB‑C или нажми «Подключить по Bluetooth»."};
 if(APP){const bt=document.createElement("button");bt.type="button";bt.id="bBt";bt.textContent="Подключить по Bluetooth";bt.addEventListener("click",()=>toApp({type:"midi-bt"}));$("bMidi").after(bt);$("bMidi").textContent="Обновить подключение";document.querySelector(".midi .foot").textContent="Чтобы назначить звук: нажми название ниже, потом ударь по нужному пэду.";toApp({type:"midi-start"})}
-const unlock=()=>{try{ctx();if(ac.state==="suspended")ac.resume()}catch(e){}};
+// iPhone: Web Audio по умолчанию молчит в беззвучном режиме. Просим «воспроизведение»
+// и держим тихую дорожку <audio>, которая переключает звук на динамик.
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+let keepAlive=null;
+function silentWav(){const n=8000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);
+ return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
+const unlock=()=>{
+ try{ctx();if(ac.state==="suspended")ac.resume()}catch(e){}
+ try{if(!keepAlive){keepAlive=new Audio(silentWav());keepAlive.loop=true;keepAlive.setAttribute("playsinline","");keepAlive.volume=0.01}
+  if(keepAlive.paused)keepAlive.play().catch(()=>{})}catch(e){}
+};
 document.addEventListener("touchstart",unlock,{passive:true});document.addEventListener("pointerdown",unlock);
 $("bMidi").addEventListener("click",async()=>{
  try{ctx();ac.resume()}catch(e){}
