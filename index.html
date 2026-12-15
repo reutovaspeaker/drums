@@ -120,11 +120,12 @@ button.pri{background:var(--red);color:#fff;border-color:var(--red)}
 .tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#1d1a1f;padding:calc(env(safe-area-inset-top,0px) + 6px) max(4vw,12px) 6px}
 .tabs a{min-height:44px;display:grid;place-items:center;color:#fff;text-decoration:none;font-weight:600;border-radius:10px}
 .tabs a.on{background:var(--red)}
-body[data-view=play]{background:#141116}
+body[data-view=play]{background:#141116;position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column;overscroll-behavior:none}
+body[data-view=play] .tabs{position:static;flex:none}
 body[data-view=play] :is(header,main,.lower,#vSet),body[data-view=settings] :is(header,main,.lower,#vPlay),body[data-view=learn] :is(#vPlay,#vSet){display:none}
-.play{min-height:calc(100dvh - 60px);padding:16px max(4vw,16px) 24px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.play{flex:1;min-height:0;padding:12px max(4vw,16px) calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;touch-action:none}
 .play .mode{margin:0}
-.play .pad{width:min(100%,calc(100dvh - 190px),680px);padding:10px;gap:10px;background:transparent}
+.play .pad{width:min(100%,calc(100dvh - 150px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),680px);padding:10px;gap:10px;background:transparent;touch-action:none}
 .play .pad div{font-size:clamp(12px,2.6vw,17px)}
 .wizbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;color:#fff;text-align:center}
 .wizbar .wb{display:flex;gap:8px}
@@ -544,6 +545,7 @@ function route(){
  window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);
+document.addEventListener("touchmove",e=>{if(document.body.dataset.view==="play")e.preventDefault()},{passive:false});
 
 /* MIDI */
 const GM={35:"bd",36:"bd",37:"ss",38:"sn",40:"rs",39:"cp",54:"cp",42:"hh",22:"hh",44:"ph",21:"ph",23:"oh",24:"oh",25:"oh",26:"oh",46:"oh",49:"cr",55:"sp",57:"cr",52:"cr",58:"cr",51:"rd",53:"rd",59:"rd",56:"rd",48:"t1",50:"t1",47:"t2",45:"t3",43:"ft",41:"ft",28:"ft",29:"ft"};
