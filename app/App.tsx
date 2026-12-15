@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { Share, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Share, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { setAudioModeAsync } from 'expo-audio';
 import { useKeepAwake } from 'expo-keep-awake';
@@ -13,11 +13,32 @@ import { WEB_HTML } from './src/webHtml';
 const WebView = RNWebView<{}>;
 type WebViewRef = RNWebView<{}>;
 
+// Ловит ошибки страницы и сообщает, что её скрипт запустился.
+const BOOT_JS = `
+  window.onerror = function (m, src, line) {
+    try { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'jserror', data: String(m) + ' @' + line })); } catch (e) {}
+  };
+  window.addEventListener('DOMContentLoaded', function () {
+    setTimeout(function () {
+      try { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'ready', data: String(!!document.getElementById('today')) })); } catch (e) {}
+    }, 300);
+  });
+  true;
+`;
+
 const BASE_URL = 'https://reutovaspeaker.github.io/drums/';
 
 export default function App() {
   useKeepAwake();
   const web = useRef<WebViewRef>(null);
+  const [ready, setReady] = useState(false);
+  const [diag, setDiag] = useState<string[]>([]);
+  const note = (m: string) => setDiag((d) => [...d.slice(-5), m]);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDiag((d) => (d.length ? d : ['Страница не ответила за 8 секунд'])), 8000);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     // Звук даже при включённом беззвучном режиме; приложение не делит звук с другими.
@@ -47,7 +68,11 @@ export default function App() {
     } catch {
       return;
     }
-    if (msg.type === 'midi-start') {
+    if (msg.type === 'ready') {
+      setReady(true);
+    } else if (msg.type === 'jserror') {
+      note('Ошибка страницы: ' + msg.data);
+    } else if (msg.type === 'midi-start') {
       sendDevices(PadMidi ? PadMidi.start() : []);
     } else if (msg.type === 'midi-bt') {
       PadMidi?.showBluetooth().catch(() => {});
@@ -67,9 +92,25 @@ export default function App() {
         mediaPlaybackRequiresUserAction={false}
         allowsInlineMediaPlayback
         bounces={false}
-        setSupportMultipleWindows={false}
+        webviewDebuggingEnabled
+        injectedJavaScriptBeforeContentLoaded={BOOT_JS}
+        onError={(e) => note('Не загрузилось: ' + e.nativeEvent.description + ' (' + e.nativeEvent.code + ')')}
+        onContentProcessDidTerminate={() => {
+          note('Страница перезапущена');
+          web.current?.reload();
+        }}
         style={styles.web}
       />
+      {!ready && (
+        <View style={styles.overlay} pointerEvents="none">
+          <Text style={styles.title}>Барабаны</Text>
+          {diag.map((d, i) => (
+            <Text key={i} style={styles.diag}>
+              {d}
+            </Text>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
@@ -77,4 +118,13 @@ export default function App() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#c8102e' },
   web: { flex: 1, backgroundColor: '#faf8f5' },
+  overlay: {
+    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+    backgroundColor: '#c8102e',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  title: { color: '#fff', fontSize: 34, fontWeight: '800', marginBottom: 16 },
+  diag: { color: '#fff', fontSize: 15, textAlign: 'center', marginTop: 6 },
 });
