@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Share, StyleSheet, Text, View } from 'react-native';
+import { AppState, Share, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { setAudioModeAsync } from 'expo-audio';
 import { useKeepAwake } from 'expo-keep-awake';
@@ -43,6 +43,15 @@ export default function App() {
   useEffect(() => {
     // Звук даже при включённом беззвучном режиме; приложение не делит звук с другими.
     setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'doNotMix' }).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    // Свёрнуто или экран заблокирован: страница глушит звук и убирает тихую дорожку
+    // с экрана блокировки. WebView не всегда сам сообщает странице, что она скрыта.
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s !== 'active') web.current?.injectJavaScript('window.appBackground&&window.appBackground();true;');
+    });
+    return () => sub.remove();
   }, []);
 
   useEffect(() => {

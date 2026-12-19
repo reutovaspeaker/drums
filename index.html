@@ -618,6 +618,18 @@ const unlock=()=>{
   if(keepAlive.paused)keepAlive.play().catch(()=>{})}catch(e){}
 };
 document.addEventListener("touchstart",unlock,{passive:true});document.addEventListener("pointerdown",unlock);
+// Когда приложение свёрнуто или экран заблокирован: останавливаем плеер, глушим звук и
+// убираем тихую дорожку, иначе она крутится на экране блокировки и тратит батарею.
+// Вернётся сама при следующем касании.
+function sleepAudio(){
+ try{if(playing)stop()}catch(e){}
+ try{if(keepAlive){keepAlive.pause();keepAlive.removeAttribute("src");keepAlive.load();keepAlive=null}}catch(e){}
+ try{if(navigator.mediaSession){navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState="none"}}catch(e){}
+ try{if(ac&&ac.state==="running")ac.suspend()}catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)sleepAudio()});
+window.addEventListener("pagehide",sleepAudio);
+window.appBackground=sleepAudio;
 $("bMidi").addEventListener("click",async()=>{
  try{ctx();ac.resume()}catch(e){}
  if(APP){toApp({type:"midi-start"});return}
