@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Барабаны каждый день</title>
-<meta name="description" content="Самоучитель по барабанам: 231 день по 10–15 минут, драм-плеер, метроном и подключение MIDI-пэда.">
+<meta name="description" content="Самоучитель по барабанам и хангу: уроки по 10–15 минут, драм-плеер, плеер мелодий, метроном и подключение MIDI-пэда.">
 <meta name="theme-color" content="#c8102e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -117,7 +117,7 @@ button.pri{background:var(--red);color:#fff;border-color:var(--red)}
 .learn button{min-height:40px;padding:0 10px;font-size:14px;border-left:6px solid var(--c)}
 .learn button.on{outline:3px solid var(--acc)}
 .bk{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#1d1a1f;padding:calc(env(safe-area-inset-top,0px) + 6px) max(4vw,12px) 6px}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#1d1a1f;padding:calc(env(safe-area-inset-top,0px) + 6px) max(4vw,12px) 6px}
 .tabs a{min-height:44px;display:grid;place-items:center;color:#fff;text-decoration:none;font-weight:600;border-radius:10px}
 .tabs a.on{background:var(--red)}
 body[data-view=play]{background:#141116;position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column;overscroll-behavior:none}
@@ -136,11 +136,35 @@ body[data-view=play] :is(header,main,.lower,#vSet),body[data-view=settings] :is(
 .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
 .sgrid .midi{margin:0}
 @media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr)}.bar .lab{text-align:left}.bar .cap{grid-column:1}.wk{grid-template-columns:minmax(0,1fr)}}
+/* ханг-курс */
+#vHang{--red:#0f766e;--red2:light-dark(#0b5e57,#3cc4b4)}
+body[data-view=hang] .tabs a.on{background:#0f766e}
+body:not([data-view=hang]) #vHang,body[data-view=hang]>:is(header,main,.lower,#vPlay,#vSet){display:none}
+.hgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.chips{display:grid;gap:6px;margin:12px 0 4px}
+.chips .ph{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:10px;border:2px dashed transparent}
+.chips .ph.cur{border-color:var(--acc)}
+.chips span{height:34px;min-width:26px;border-radius:9px;display:grid;place-items:center;background:var(--cell);font-weight:600;font-size:14px;border:2px solid transparent}
+.chips span.home{border-color:#c9a24a}
+.chips span.r{background:transparent;color:var(--mut)}
+.chips span.now{background:var(--acc);color:#fff}
+.chips span.ok{background:var(--red);color:#fff}
+.chips span.err{animation:shk .35s;background:#c8102e;color:#fff}
+@keyframes shk{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.hmini{max-width:380px;margin:14px auto 0}
+.hmini div{font-size:19px;line-height:1.05}
+.hmini div small{display:block;font-size:11.5px;font-weight:400;opacity:.9}
+.pad.hang div.home{box-shadow:inset 0 0 0 3px #e3c98a}
+.pad div.nx{outline:4px solid #fff;outline-offset:-4px;animation:wz 1s infinite}
+.pad div.hint{outline:4px solid #ffd54a;outline-offset:-4px}
+.src{margin:12px 0 0}
+.hmsg{min-height:1.5em;margin:8px 0 0;font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body data-view="learn">
-<nav class="tabs" id="tabs"><a href="#learn" data-v="learn">Урок</a><a href="#play" data-v="play">Игра</a><a href="#settings" data-v="settings">Настройки</a></nav>
+<nav class="tabs" id="tabs"><a href="#learn" data-v="learn">Барабаны</a><a href="#hang" data-v="hang">Ханг</a><a href="#play" data-v="play">Игра</a><a href="#settings" data-v="settings">Настройки</a></nav>
 <header class="band">
  <div class="wrap">
   <div>
@@ -196,6 +220,67 @@ body[data-view=play] :is(header,main,.lower,#vSet),body[data-view=settings] :is(
    <div class="weeks" id="weeks"></div>
   </div>
  </div>
+</section>
+
+<section id="vHang" aria-label="Ханг">
+ <header class="band">
+  <div class="wrap">
+   <div>
+    <h1>Ханг каждый день</h1>
+    <p><span id="hDays">70 дней</span> по 10–15 минут. Учимся слышать «дом», держать пульс, строить фразы и играть мелодии по нотам и на слух. Играть можно на пэде или пальцем по схеме.</p>
+   </div>
+   <div class="stats">
+    <div class="stat"><b id="hStreak">0</b><span>дней подряд</span></div>
+    <div class="stat"><b id="hDone">0</b><span id="hOf">из 70 пройдено</span></div>
+   </div>
+  </div>
+  <div class="wrap"><div class="prog"><i id="hBar" style="width:0"></i></div></div>
+ </header>
+ <div class="band">
+  <div class="wrap hgrid">
+   <section class="card" id="hToday" aria-live="polite">
+    <p class="kick" id="hKick">День 1</p>
+    <h2 id="hTitle">Задание</h2>
+    <p class="lead" id="hLead"></p>
+    <ul class="blocks" id="hBlocks"></ul>
+    <div class="note" id="hNote" hidden></div>
+    <p class="song" id="hSong"></p>
+    <div class="nav">
+     <button id="hPrev" type="button" aria-label="Предыдущий день">← Назад</button>
+     <button id="hTodayB" type="button" aria-label="К текущему дню">Сегодня</button>
+     <button id="hNext" type="button" aria-label="Следующий день">Вперёд →</button>
+    </div>
+   </section>
+   <section class="card player">
+    <p class="kick">Плеер мелодий</p>
+    <h2 id="hmTitle">Мелодия</h2>
+    <div class="mode src" id="hSrc" role="group" aria-label="Что играть"><button type="button" data-s="ex">Упражнение</button><button type="button" data-s="song">Песня</button><button type="button" data-s="ost">Подложка</button></div>
+    <div class="ctl">
+     <button class="pri" id="hListen" type="button">▶ Слушать</button>
+     <button id="hFollow" type="button">По подсказке</button>
+     <button id="hEar" type="button">На слух</button>
+     <button id="hAgain" type="button" hidden>Ещё раз фразу</button>
+    </div>
+    <div class="ctl">
+     <div class="bpm"><button id="hMinus" type="button" aria-label="Медленнее">−5</button><input id="hBpm" type="range" min="40" max="160" step="1" value="70" aria-label="Темп"><button id="hPlus" type="button" aria-label="Быстрее">+5</button><output id="hBpmO">70</output></div>
+    </div>
+    <div class="ctl">
+     <label class="tg"><input type="checkbox" id="hClick"> Метроном</label>
+     <label class="tg"><input type="checkbox" id="hLoop"> По кругу</label>
+    </div>
+    <p class="hmsg" id="hMsg" aria-live="polite"></p>
+    <div class="chips" id="hChips"></div>
+    <div class="pad hang hmini" id="hPad"></div>
+    <p class="legend">Номера растут снизу вверх и слева направо, как на пэде: Д — динг (ре), чем больше номер, тем выше звук. Золотые — ре, «дом». Ширина клетки — длина ноты. «По подсказке»: мигает следующая нота, играешь в своём темпе. «На слух»: фраза звучит, ты повторяешь.</p>
+   </section>
+  </div>
+ </div>
+ <section class="band lower">
+  <div class="wrap">
+   <h2>Курс по неделям</h2>
+   <div class="weeks" id="hWeeks"></div>
+  </div>
+ </section>
 </section>
 
 <section id="vPlay" class="play" aria-label="Игра">
@@ -411,7 +496,7 @@ function renderPad(){
  $("mDrum").classList.toggle("on",!h);$("mHang").classList.toggle("on",h);
  $("mDrum").setAttribute("aria-pressed",String(!h));$("mHang").setAttribute("aria-pressed",String(h));
  $("pad").innerHTML=PAD.map(([k,l],i)=>h
-  ?`<div data-i="${i}" data-k="${k}" class="${i===12?"ding":""}">${HANG[i][1]}${i===12?'<br><small style="font-weight:400">динг</small>':""}</div>`
+  ?`<div data-i="${i}" data-k="${k}" class="${i===12?"ding":HANG[i][1][0]==="D"?"home":""}">${i===12?"Д":(3-Math.floor(i/4))*4+i%4}<br><small style="font-weight:400">${{C:"до",D:"ре",E:"ми",F:"фа",G:"соль",A:"ля",B:"си♭"}[HANG[i][1][0]]}${i===12?" · динг":""}</small></div>`
   :`<div data-i="${i}" data-k="${k}" style="background:var(--${k})">${l}<br><small style="font-weight:400;opacity:.85">${NAMES[k]}</small></div>`).join("");
 }
 renderPad();
@@ -459,13 +544,13 @@ function play(k,t){
 const SND={};for(const k of Object.keys(SYN))SND[k]=(t,up)=>{if(k==="click"||!play(k,t))SYN[k](t,up)};
 
 /* ханг: основной тон, октава и квинта над октавой с долгим затуханием, плюс мягкий удар */
-function hangNote(t,m,ding){
- const f=440*2**((m-69)/12),len=ding?3.6:2.6;
+function hangNote(t,m,ding,v){
+ const f=440*2**((m-69)/12),len=ding?3.6:2.6,vk=v==null?1:0.35+0.65*Math.min(127,v)/127;
  [[1,.55,len],[2,.22,len*.55],[3,.08,len*.3],[1.003,.18,len*.8]].forEach(([r,a,d])=>{
   const o=ac.createOscillator();o.type="sine";o.frequency.value=f*r;const g=ac.createGain();
-  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(a,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(a*vk,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
   o.connect(g).connect(drumBus);o.start(t);o.stop(t+d+.05)});
- nz(t,.03,.12,"bandpass",Math.min(f*4,6000));
+ nz(t,.03,.12*vk,"bandpass",Math.min(f*4,6000));
 }
 /* player */
 let seq=[],bpm=70,playing=false,timer=null,nextT=0,pos=0,total=0,cin=0,queue=[],raf=0;
@@ -538,7 +623,9 @@ $("dBlocks").addEventListener("change",e=>{
 
 renderAll();
 function route(){
- const v=(location.hash||"").slice(1),view=["play","settings"].includes(v)?v:"learn";
+ const v=(location.hash||"").slice(1),view=["play","settings","hang"].includes(v)?v:"learn";
+ if(view!=="hang")try{hStop()}catch(e){}
+ if(view!=="learn"&&playing)stop();
  document.body.dataset.view=view;
  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===view));
  if(view!=="play"&&wiz>=0)wizEnd(Object.keys(wizNew).length>0);
@@ -553,13 +640,14 @@ const MK="drum-midi-map-v1";
 let MAP={};try{MAP=JSON.parse(localStorage.getItem(MK)||"{}")||{}}catch(e){MAP={}}
 let learnK=null;
 const padIdx=(k,note)=>{const ix=PAD.map((p,i)=>p[0]===k?i:-1).filter(i=>i>=0);return k==="bd"&&note===35&&ix[1]!=null?ix[1]:ix[0]};
+let VEL=100;
 const flashI=i=>{const el=document.querySelector(`#pad div[data-i="${i}"]`);if(!el)return;el.classList.add("hit");setTimeout(()=>el.classList.remove("hit"),MODE==="hang"?220:110)};
 function hit(i){
  try{ctx();if(ac.state==="suspended")ac.resume();const t=ac.currentTime+0.005;
-  if(MODE==="hang")hangNote(t,HANG[i][0],i===12);else SND[PAD[i][0]](t)}catch(e){}
+  if(MODE==="hang")hangNote(t,HANG[i][0],i===12,VEL);else SND[PAD[i][0]](t)}catch(e){}
  flashI(i);
 }
-$("pad").addEventListener("pointerdown",e=>{const d=e.target.closest("div[data-i]");if(!d)return;e.preventDefault();hit(+d.dataset.i)});
+$("pad").addEventListener("pointerdown",e=>{const d=e.target.closest("div[data-i]");if(!d)return;e.preventDefault();VEL=100;hit(+d.dataset.i)});
 $("mDrum").addEventListener("click",()=>{MODE="drum";try{localStorage.setItem(SK,MODE)}catch(e){}renderPad()});
 $("mHang").addEventListener("click",()=>{MODE="hang";try{localStorage.setItem(SK,MODE)}catch(e){}renderPad()});
 function renderLearn(){
@@ -570,7 +658,7 @@ const APP=!!window.ReactNativeWebView;
 const toApp=m=>{try{window.ReactNativeWebView.postMessage(JSON.stringify(m))}catch(e){}};
 function onMsg(ev){
  const [st,note,vel]=ev.data;if((st&0xf0)!==0x90||!vel)return;
- handleNote(note);
+ VEL=vel;handleNote(note);
 }
 const PK="drum-padpos-v1";let POS={};try{POS=JSON.parse(localStorage.getItem(PK)||"{}")||{}}catch(e){POS={}}
 let wiz=-1,wizNew={};
@@ -598,11 +686,11 @@ function handleNote(note){
  const i=k?padIdx(k,note):null;
  if(i!=null){hit(i);return}
  // Нота без места на схеме (например, хлопок): в режиме ханга всё равно играем ноту ханга.
- if(MODE==="hang"){hit(note%16);return}
+ if(MODE==="hang"||document.body.dataset.view==="hang"){hit(note%16);return}
  if(!k)return;
  try{ctx();if(ac.state==="suspended")ac.resume();SND[k](ac.currentTime+0.005)}catch(e){}
 }
-window.padNote=(note,vel)=>{if(vel>0){unlock();handleNote(note)}};
+window.padNote=(note,vel)=>{if(vel>0){VEL=vel;unlock();handleNote(note)}};
 window.padDevices=names=>{$("mStat").textContent=names.length?"Подключено: "+names.join(", ")+". Стучи!":"Пэд не найден. Подключи M-Vave кабелем USB‑C или нажми «Подключить по Bluetooth»."};
 if(APP){const bt=document.createElement("button");bt.type="button";bt.id="bBt";bt.textContent="Подключить по Bluetooth";bt.addEventListener("click",()=>toApp({type:"midi-bt"}));$("bMidi").after(bt);$("bMidi").textContent="Обновить подключение";$("learnFoot").textContent="Чтобы назначить звук: нажми название ниже, потом ударь по нужному пэду.";toApp({type:"midi-start"})}
 // iPhone: Web Audio по умолчанию молчит в беззвучном режиме. Просим «воспроизведение»
@@ -623,6 +711,7 @@ document.addEventListener("touchstart",unlock,{passive:true});document.addEventL
 // Вернётся сама при следующем касании.
 function sleepAudio(){
  try{if(playing)stop()}catch(e){}
+ try{hStop()}catch(e){}
  try{if(keepAlive){keepAlive.pause();keepAlive.removeAttribute("src");keepAlive.load();keepAlive=null}}catch(e){}
  try{if(navigator.mediaSession){navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState="none"}}catch(e){}
  try{if(ac&&ac.state==="running")ac.suspend()}catch(e){}
@@ -654,8 +743,8 @@ renderLearn();
 
 /* backup */
 $("bExp").addEventListener("click",()=>{
- if(APP){toApp({type:"export",data:JSON.stringify({v:1,progress:S,midi:MAP})});return}
- const blob=new Blob([JSON.stringify({v:1,progress:S,midi:MAP},null,1)],{type:"application/json"});
+ if(APP){toApp({type:"export",data:JSON.stringify({v:1,progress:S,hang:HS,midi:MAP})});return}
+ const blob=new Blob([JSON.stringify({v:1,progress:S,hang:HS,midi:MAP},null,1)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="barabany-progress-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 });
 $("bImp").addEventListener("click",()=>$("fImp").click());
@@ -664,17 +753,339 @@ $("fImp").addEventListener("change",async e=>{
  try{const d=JSON.parse(await f.text());if(!d||typeof d.progress!=="object")throw 0;
   const P2={};for(const [k,v] of Object.entries(d.progress)){const i=+k;if(i>=0&&i<N&&v&&Array.isArray(v.b))P2[i]={b:v.b.map(Boolean),date:typeof v.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v.date)?v.date:null}}
   S=P2;persist();if(d.midi&&typeof d.midi==="object"){MAP={};for(const [n,k] of Object.entries(d.midi))if(NAMES[k])MAP[+n]=k;try{localStorage.setItem(MK,JSON.stringify(MAP))}catch(e){}renderLearn()}
+  if(d.hang&&typeof d.hang==="object"){const H2={};for(const [k,v] of Object.entries(d.hang)){const i=+k;if(i>=0&&i<HN_DAYS&&v&&Array.isArray(v.b))H2[i]={b:v.b.map(Boolean),date:typeof v.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v.date)?v.date:null}}HS=H2;hPersist();hv=hCur();hRenderAll()}
   view=curIdx();renderAll();$("saveNote").textContent="Копия загружена.";
  }catch(err){$("saveNote").textContent="Не получилось прочитать файл. Нужна копия, скачанная из этого приложения."}
  e.target.value="";
 });
+
+/* ===== Самоучитель по хангу ===== */
+// Ноты по имени → индекс пэда. Номер ноты на схеме: 0 (динг) внизу слева, дальше вверх как ступеньки.
+const HN={};HANG.forEach(([m,n],i)=>{HN[n.replace("♭","b")]=i});
+const STEP=i=>(3-Math.floor(i/4))*4+i%4;
+const RU={C:"до",D:"ре",E:"ми",F:"фа",G:"соль",A:"ля",B:"си♭"};
+const hLab=i=>i===12?"Д":String(STEP(i));
+const hRu=i=>RU[HANG[i][1][0]];
+const hHome=i=>HANG[i][1][0]==="D";
+// Мелодия: «нота:длительность», длительность в восьмых (2 = четверть). «-» — пауза, «|» — граница фразы.
+function parseMel(s){
+ const ph=[];let cur=[];
+ for(const tok of s.trim().split(/\s+/)){
+  if(tok==="|"){if(cur.length)ph.push(cur);cur=[];continue}
+  const [n,d]=tok.split(":"),dur=d?+d:2;
+  cur.push({i:n==="-"?-1:HN[n],d:dur});
+ }
+ if(cur.length)ph.push(cur);return ph;
+}
+const OST={
+ o1:{n:"Подложка: пульс динга",bpm:70,s:"D3:2 D3:2 D3:2 D3:2"},
+ o2:{n:"Подложка: Д-1-4-1",bpm:75,s:"D3:2 A3:2 D4:2 A3:2"},
+ o3:{n:"Подложка: качающийся бас",bpm:75,s:"D3:3 D3:1 A3:2 A3:2"},
+ o5:{n:"Подложка: аккорды ре — си♭ — до — ля",bpm:80,s:"D3:2 A3:2 D4:2 A3:2 | Bb3:2 F4:2 D4:2 F4:2 | C4:2 G4:2 E4:2 G4:2 | A3:2 E4:2 C4:2 E4:2"}
+};
+const HW=[
+ {t:"Карта и дом",
+  idea:"Внизу слева динг (Д) — это ре, самая низкая нота и «дом». Номера растут слева направо и снизу вверх, как ступеньки: больше номер — выше звук. Ре повторяется на 4 и 11, они золотые. Фраза, которая кончается на ре, звучит законченной.",
+  ex:{n:"Лесенка вверх и вниз",bpm:70,s:"D3:2 A3:2 Bb3:2 C4:2 | D4:2 E4:2 F4:2 G4:2 | A4:4 G4:2 F4:2 | E4:2 D4:2 C4:2 Bb3:2 | A3:2 D3:6"},
+  ost:"o1",rule:"Играй что хочешь, но каждую фразу заканчивай на ре (Д, 4 или 11). Между фразами пауза на вдох.",
+  song:{n:"Seven Nation Army",a:"The White Stripes",b0:70,b1:110,x:"Рифф из пяти нот: 4 4 6 4 3 2 1. На барабанах ты его уже знаешь, теперь мелодия.",
+   s:"D4:3 D4:1 F4:1.5 D4:1.5 C4:1 Bb3:4 A3:4 | D4:3 D4:1 F4:1.5 D4:1.5 C4:1 Bb3:4 A3:4"}},
+ {t:"Ровный пульс",
+  idea:"Интуитивная игра чаще всего «плывёт» по времени. Мелодия собирается, когда ноты стоят на долях. Всё под метроном: четверть — один щелчок, восьмая — половина. Все ноты одинаково громко.",
+  ex:{n:"Четверти и восьмые",bpm:70,s:"D4:2 D4:2 D4:1 D4:1 D4:2 | F4:2 F4:2 F4:1 F4:1 F4:2 | A4:2 A4:2 A4:1 A4:1 A4:2 | G4:1 F4:1 E4:1 C4:1 D4:4"},
+  ost:"o2",rule:"Только три ноты: 4, 6 и 8 (ре, фа, ля). Только четверти и восьмые, ровно по щелчку.",
+  song:{n:"Jingle Bells",a:"Джеймс Пьерпонт",b0:80,b1:120,x:"Много повторов одной ноты — лучшая тренировка ровности. Песня в фа-мажоре, у неё свой дом — фа (6). Как раз к Новому году.",
+   s:"A4:2 A4:2 A4:4 A4:2 A4:2 A4:4 | A4:2 C5:2 F4:3 G4:1 A4:8 | Bb4:2 Bb4:2 Bb4:3 Bb4:1 Bb4:2 A4:2 A4:2 A4:1 A4:1 | A4:2 G4:2 G4:2 A4:2 G4:4 C5:4 | A4:2 A4:2 A4:4 A4:2 A4:2 A4:4 | A4:2 C5:2 F4:3 G4:1 A4:8 | Bb4:2 Bb4:2 Bb4:3 Bb4:1 Bb4:2 A4:2 A4:2 A4:1 A4:1 | C5:2 C5:2 Bb4:2 G4:2 F4:8"}},
+ {t:"Шаги и прыжки",
+  idea:"Хорошие мелодии ходят в основном шагами, по соседним нотам. Прыжок делают редко и после него возвращаются шагом назад. Если всё время прыгать, мелодия рассыпается: это главная беда игры наугад.",
+  ex:{n:"Шаги и один прыжок",bpm:70,s:"D4:1 E4:1 F4:1 G4:1 A4:4 | A4:1 G4:1 F4:1 E4:1 D4:4 | D4:2 A4:2 G4:1 F4:1 E4:2 | D4:8"},
+  ost:"o2",rule:"Только соседние ноты, шаг на один номер. Один прыжок за фразу, и после него шаг в обратную сторону.",
+  song:{n:"Ода к радости",a:"Людвиг ван Бетховен",b0:70,b1:110,x:"Почти вся из шагов: 8 8 9 10 10 9 8 7 6. Тоже в фа-мажоре, кончается на фа (6).",
+   s:"A4:2 A4:2 Bb4:2 C5:2 C5:2 Bb4:2 A4:2 G4:2 | F4:2 F4:2 G4:2 A4:2 A4:3 G4:1 G4:4 | A4:2 A4:2 Bb4:2 C5:2 C5:2 Bb4:2 A4:2 G4:2 | F4:2 F4:2 G4:2 A4:2 G4:3 F4:1 F4:4"}},
+ {t:"Вопрос и ответ",
+  idea:"Фраза-вопрос кончается не на ре (например, на 1, 5 или 8) и звучит «подвешенно». Фраза-ответ начинается похоже, но приходит домой на ре. Так устроены почти все песни.",
+  ex:{n:"Вопрос и ответ",bpm:70,s:"D4:2 F4:2 G4:2 A4:2 G4:2 E4:2 E4:4 | D4:2 F4:2 G4:2 A4:2 G4:2 E4:2 D4:4"},
+  ost:"o3",rule:"Играй парами: вопрос кончай на 5 (ми) или 8 (ля), ответ на 4 (ре). Ответ начинай так же, как вопрос.",
+  song:{n:"Катюша",a:"Матвей Блантер",b0:70,b1:100,x:"Первая половина куплета. «Расцветали яблони и груши» — вопрос, кончается на 1. «Поплыли туманы над рекой» — ответ, домой на 4.",
+   s:"D4:3 E4:1 F4:3 D4:1 F4:1 F4:1 E4:1 D4:1 E4:2 A3:2 | E4:3 F4:1 G4:3 E4:1 G4:1 G4:1 F4:1 E4:1 D4:4"}},
+ {t:"Мотив и повтор",
+  idea:"Мотив — 3–5 нот, которые легко запомнить. Его повторяют, сдвигают выше или ниже и чуть меняют конец. Слушателю нравится узнавать. Игра без повторов звучит как случайный набор нот.",
+  ex:{n:"Мотив и его сдвиг",bpm:70,s:"D4:1 E4:1 F4:2 | E4:1 F4:1 G4:2 | F4:1 G4:1 A4:2 | G4:1 F4:1 E4:1 C4:1 D4:4"},
+  ost:"o3",rule:"Придумай мотив из 4 нот. Сыграй его два раза как есть, потом сдвинь на номер выше, потом закончи его на ре.",
+  song:{n:"The Final Countdown",a:"Europe",b0:70,b1:118,x:"Весь рифф — один мотив «та-та-таам» от разных нот. Оригинал в фа-диез миноре, здесь перенесён в ре.",
+   s:"A4:0.5 G4:0.5 A4:2 D4:5 Bb4:0.5 A4:0.5 Bb4:1 A4:1 G4:5 | Bb4:0.5 A4:0.5 Bb4:2 D4:5 G4:0.5 F4:0.5 G4:1 F4:1 E4:1 G4:1 F4:3 | A4:0.5 G4:0.5 A4:2 D4:5 Bb4:0.5 A4:0.5 Bb4:1 A4:1 G4:5 | Bb4:0.5 A4:0.5 Bb4:2 D4:5 G4:0.5 F4:0.5 G4:1 F4:1 E4:1 G4:1 F4:3"}},
+ {t:"Длинные, короткие и паузы",
+  idea:"Ритм делает мелодию живой. Пара «длинная-короткая» и пауза дают воздух. Пауза тоже музыка: не заполняй нотами каждую долю.",
+  ex:{n:"Длинная-короткая и пауза",bpm:70,s:"D4:3 D4:1 F4:3 F4:1 A4:3 A4:1 G4:4 | F4:3 F4:1 E4:3 E4:1 D4:4 -:4"},
+  ost:"o2",rule:"Каждую фразу начинай с пары «длинная-короткая», а после фразы пауза на целый такт.",
+  song:{n:"Happy Birthday",a:"Милдред и Патти Хилл",b0:70,b1:100,x:"Пара «длинная-короткая» в начале каждой строчки. Счёт на три: раз-два-три.",
+   s:"C4:1.5 C4:0.5 D4:2 C4:2 F4:2 E4:4 | C4:1.5 C4:0.5 D4:2 C4:2 G4:2 F4:4 | C4:1.5 C4:0.5 C5:2 A4:2 F4:2 E4:2 D4:4 | Bb4:1.5 Bb4:0.5 A4:2 F4:2 G4:2 F4:4"}},
+ {t:"Аккорды по пэду",
+  idea:"Аккорд на ханге играют по очереди, через одну ноту. Ре-фа-ля (4-6-8) — грустный ре-минор, фа-ля-до (6-8-10) — светлый фа-мажор, до-ми-соль (3-5-7) и си♭-ре-фа (2-4-6). Мелодия, которая опирается на ноты аккорда, звучит осмысленно.",
+  ex:{n:"Четыре аккорда",bpm:70,s:"D4:1 F4:1 A4:1 D5:1 A4:1 F4:1 D4:2 | F4:1 A4:1 C5:1 F5:1 C5:1 A4:1 F4:2 | C4:1 E4:1 G4:1 C5:1 G4:1 E4:1 C4:2 | Bb3:1 D4:1 F4:1 Bb4:1 A4:2 D4:6"},
+  ost:"o5",rule:"Включи подложку с аккордами. На каждый такт играй ноты того аккорда, что звучит: ре (4-6-8), си♭ (2-4-6), до (3-5-7), ля (1-3-5).",
+  song:{n:"Игра престолов",a:"Рамин Джавади",b0:70,b1:110,x:"Тема — это аккорд, сыгранный по кругу: 8-4-6-7. Перенесено в ре-минор и упрощено.",
+   s:"A4:2 D4:2 F4:1 G4:1 A4:2 D4:2 F4:1 G4:1 | A4:2 D4:2 F4:1 G4:1 A4:2 D4:2 F4:1 G4:1 | A4:6 D4:6 F4:1 G4:1 A4:4 D4:4 F4:1 G4:1 E4:6 | G4:6 C4:6 F4:1 E4:1 G4:4 C4:4 F4:1 E4:1 D4:6"}},
+ {t:"Две руки: бас и мелодия",
+  idea:"Левая рука держит бас: динг на каждую долю или Д и 1 по очереди. Правая играет мелодию сверху. Сначала только бас минуту, потом добавляй по 2–3 ноты мелодии.",
+  ex:{n:"Динг между нотами",bpm:65,s:"D3:1 A4:1 D3:1 G4:1 D3:1 F4:1 D3:1 E4:1 | D3:1 F4:1 D3:1 G4:1 D3:2 A4:2 | D3:1 A4:1 D3:1 G4:1 D3:1 F4:1 D3:1 E4:1 | D3:1 C4:1 D3:1 E4:1 D4:4"},
+  ost:"o1",rule:"Левая рука — динг на «раз» каждого такта, всегда. Правая свободно, но только шагами.",
+  song:{n:"Маленькая звёздочка",a:"народная, вариации Моцарта",b0:70,b1:100,x:"Простая мелодия, чтобы голова была свободна для левой руки: под каждую строчку держи динг на «раз».",
+   s:"F4:2 F4:2 C5:2 C5:2 D5:2 D5:2 C5:4 | Bb4:2 Bb4:2 A4:2 A4:2 G4:2 G4:2 F4:4 | C5:2 C5:2 Bb4:2 Bb4:2 A4:2 A4:2 G4:4 | C5:2 C5:2 Bb4:2 Bb4:2 A4:2 A4:2 G4:4 | F4:2 F4:2 C5:2 C5:2 D5:2 D5:2 C5:4 | Bb4:2 Bb4:2 A4:2 A4:2 G4:2 G4:2 F4:4"}},
+ {t:"Громко и тихо",
+  idea:"На пэде громкость зависит от силы удара. Фраза звучит красиво, когда к середине громче, а к концу затихает. Эхо: сыграй фразу громко, потом ту же тихо.",
+  ex:{n:"Фразы для эха",bpm:70,s:"A4:1 G4:1 F4:1 E4:1 D4:4 | A4:1 G4:1 F4:1 E4:1 D4:4 | C5:1 Bb4:1 A4:1 G4:1 A4:4 | G4:1 F4:1 E4:1 C4:1 D4:4"},
+  ost:"o3",rule:"Каждую фразу начинай тихо, к середине громче, конец совсем тихо. Пауза, и эхо той же фразы ещё тише.",
+  song:{n:"Пираты Карибского моря",a:"Клаус Бадельт",b0:70,b1:110,x:"Драматичная тема в ре-миноре, где всё решает громкость. Упрощено.",
+   s:"A3:1 C4:1 D4:2 D4:2 D4:1 E4:1 F4:2 F4:2 F4:1 G4:1 E4:2 E4:2 D4:1 C4:1 D4:4 | A3:1 C4:1 D4:2 D4:2 D4:1 E4:1 F4:2 F4:2 F4:1 G4:1 E4:2 E4:2 D4:1 C4:1 D4:4 | A3:1 C4:1 D4:2 D4:2 D4:1 F4:1 G4:2 G4:2 G4:1 A4:1 Bb4:2 Bb4:2 A4:1 G4:1 A4:1 D4:3 | D4:1 E4:1 F4:2 F4:2 G4:2 A4:1 D4:3 D4:1 F4:1 E4:2 E4:2 F4:1 D4:1 E4:4"}},
+ {t:"Своя пьеса",
+  idea:"Собираем всё вместе в форму А–Б–А. А — твоя тема: мотив, вопрос и ответ. Б — что-то другое: выше, вокруг фа (6), громче. Потом снова А и тихая концовка на динге.",
+  ex:{n:"Мотив, вопрос, ответ",bpm:70,s:"D4:2 F4:2 A4:3 G4:1 F4:2 E4:2 C4:4 | D4:2 F4:2 A4:3 G4:1 F4:2 E4:2 D4:4"},
+  ost:"o2",rule:"Сыграй свою пьесу А–Б–А целиком два раза подряд и запиши на диктофон.",
+  song:{n:"Дорога домой",a:"пример этого курса",b0:70,b1:95,x:"Пьеса в форме А–Б–А. Разбери, как она устроена, и сочини свою по той же схеме.",
+   s:"D4:2 F4:2 A4:3 G4:1 F4:2 E4:2 C4:4 | D4:2 F4:2 A4:3 G4:1 F4:2 E4:2 D4:4 | F4:2 A4:2 C5:3 Bb4:1 A4:2 G4:2 F4:4 | G4:2 Bb4:2 D5:3 C5:1 Bb4:2 A4:2 E4:4 | D4:2 F4:2 A4:3 G4:1 F4:2 E4:2 C4:4 | D4:2 F4:2 A4:3 G4:1 F4:2 E4:2 D4:4 | A3:2 C4:2 D3:8"}}
+];
+const HN_DAYS=HW.length*7;
+function hDayOf(i){
+ const wi=Math.floor(i/7),d=i%7,w=HW[wi],sn="«"+w.song.n+"»";
+ const warm=m=>["Разминка",m,"Включи «Упражнение» («"+w.ex.n+"») и сыграй его «По подсказке» два раза, потом один раз под «Слушать»."];
+ let t,lead,bl,mel,bpm;
+ if(i===0){t="Знакомство с хангом";lead=w.idea;
+  bl=[["Звук и схема",4,"Пройдись по всем нотам на схеме ханга в плеере (пальцем или на пэде) от Д до 15 и обратно. Слушай, как звук поднимается. Пэд подключается во вкладке «Настройки»."],
+      ["Найди дом",4,"Сыграй любые 3–4 ноты и закончи на Д. Потом то же, но закончи на 5 или 8. Услышь разницу: на ре фраза «закрыта», на других висит в воздухе."],
+      ["Лесенка",4,"Включи «Упражнение», нажми «По подсказке» и пройди лесенку три раза. Следующая нота мигает, торопиться не нужно."]];
+  mel="ex";bpm=w.ex.bpm;}
+ else if(d===0){t="Новая идея: "+w.t;lead=w.idea;
+  bl=[warm(3),["Идея на практике",6,"Ещё раз «Упражнение», но теперь «На слух»: приложение играет фразу, ты повторяешь. Если ошибёшься, нужная нота подсветится."],
+      ["Послушай песню",3,"Переключи плеер на «Песню» ("+sn+"), нажми «Слушать» и следи за номерами. Попробуй напеть мелодию."]];
+  mel="ex";bpm=w.ex.bpm;}
+ else if(d===1){t="Песня по подсказке: "+w.song.n;lead="Учим мелодию по нотам, медленно и без ошибок.";
+  bl=[warm(3),["Песня по подсказке",7,"Режим «По подсказке»: следующая нота мигает, играй в своём темпе. Пройди песню три раза, на третий старайся смотреть только на номера сверху."],
+      ["Первая фраза на слух",3,"Режим «На слух», только первая фраза: послушай и повтори. Можно несколько раз."]];
+  mel="song";bpm=w.song.b0;}
+ else if(d===2){t="Импровизация с правилом";lead="Свободная игра, но с одним правилом. Ограничение помогает звучать музыкально.";
+  bl=[warm(2),["Послушай подложку",2,"Переключи плеер на «Подложку», включи «По кругу» и «Слушать». Четыре такта просто слушай пульс, потом начни с одной ноты."],
+      ["Импровизация",8,w.rule]];
+  mel="ost";bpm=OST[w.ost].bpm;}
+ else if(d===3){t="Песня целиком";lead="Играем вместе с плеером, потом на слух.";
+  bl=[warm(2),["Вместе с плеером",5,"Нажми «Слушать» и играй "+sn+" одновременно с приложением. Не попадаешь — убавь темп."],
+      ["На слух",6,"Режим «На слух» на всю песню: фраза звучит, ты повторяешь. Цель — меньше пяти подсказок."]];
+  mel="song";bpm=w.song.b0;}
+ else if(d===4){t="Своя вариация";lead="Берём чужую мелодию и делаем своей. Так появляется собственный стиль.";
+  bl=[warm(2),["По памяти",4,"Сыграй "+sn+" два раза без подсказок и плеера. Не помнишь фразу — подсмотри номера и продолжай."],
+      ["Вариация",7,"Сыграй песню, но поменяй одну вещь: ритм, концовку фразы или перенеси её выше (+7 номеров). Правило недели: "+w.rule]];
+  mel="song";bpm=Math.round((w.song.b0+w.song.b1)/2/5)*5;}
+ else if(d===5){t="Импровизация подольше";lead="Три минуты без остановки, с записью.";
+  bl=[warm(2),["Упражнение быстрее",3,"«Упражнение» под «Слушать» на +10 к темпу."],
+      ["Три минуты игры",8,w.rule+" Запиши на диктофон и послушай: где звучит хорошо, а где мелодия теряется."]];
+  mel="ost";bpm=OST[w.ost].bpm;}
+ else {t="Контрольная недели";lead="Проверяем, что тема недели в руках.";
+  bl=[warm(2),["Песня в темпе",5,"Сыграй "+sn+" «На слух» в темпе "+w.song.b1+", потом по памяти. Ошибок меньше трёх — отлично."],
+      ["Свободная игра",6,"Две-три минуты, всё, что умеешь: дом, ровный пульс, шаги, вопрос и ответ. Правило этой недели: "+w.rule]];
+  mel="song";bpm=w.song.b1;}
+ return {i,wi,d,w,t,lead,bl,mel,bpm};
+}
+const HKEY="hang-progress-v1";
+let HS={};try{HS=JSON.parse(localStorage.getItem(HKEY)||"{}")||{}}catch(e){HS={}}
+const hIsDone=i=>{const r=HS[i];return !!(r&&r.b&&r.b.every(Boolean))};
+const hCur=()=>{for(let i=0;i<HN_DAYS;i++)if(!hIsDone(i))return i;return HN_DAYS-1};
+const hDoneToday=()=>Object.entries(HS).some(([k,v])=>v&&v.date===today()&&hIsDone(+k));
+let hv=hCur();
+function hPersist(){try{localStorage.setItem(HKEY,JSON.stringify(HS))}catch(e){}}
+function hStreak(){
+ const ds=new Set(Object.values(HS).filter(r=>r&&r.date).map(r=>r.date));
+ let n=0;const d=new Date();if(!ds.has(today()))d.setDate(d.getDate()-1);
+ for(;;){const k=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());if(ds.has(k)){n++;d.setDate(d.getDate()-1)}else break}
+ return n;
+}
+function hRenderStats(){
+ let done=0;for(let i=0;i<HN_DAYS;i++)if(hIsDone(i))done++;
+ $("hDays").textContent=HN_DAYS+" дней";$("hOf").textContent="из "+HN_DAYS+" пройдено";
+ $("hDone").textContent=done;$("hStreak").textContent=hStreak();$("hBar").style.width=(done/HN_DAYS*100)+"%";
+}
+function hRenderDay(){
+ const D=hDayOf(hv),r=HS[hv]||{b:[]};
+ $("hKick").textContent="День "+(hv+1)+" из "+HN_DAYS+" · неделя "+(D.wi+1)+": "+D.w.t;
+ $("hTitle").textContent=D.t;$("hLead").textContent=D.lead;
+ $("hBlocks").innerHTML=D.bl.map((b,k)=>`<li class="blk${r.b[k]?" done":""}"><input type="checkbox" id="hb${k}" data-k="${k}" ${r.b[k]?"checked":""} aria-label="${esc(b[0])}"><div><h3><label for="hb${k}">${esc(b[0])}</label><small>${b[1]} мин</small></h3><p>${esc(b[2])}</p></div></li>`).join("");
+ const note=$("hNote"),td=hDoneToday();
+ if(hIsDone(hv)){note.hidden=false;note.className="note ok";note.textContent=(hv===HN_DAYS-1?"Курс пройден целиком. Возвращайся к любой песне и играй её по-своему.":"День закрыт. "+(td?"На сегодня достаточно, завтра следующий.":"")).trim()}
+ else if(td&&hv===hCur()){note.hidden=false;note.className="note";note.textContent="Сегодняшний день уже закрыт. Можно и этот, но лучше по чуть-чуть каждый день."}
+ else note.hidden=true;
+ const s=D.w.song,q=encodeURIComponent(s.a+" "+s.n);
+ $("hSong").innerHTML=`Песня недели: <b>${esc(s.a)} — «${esc(s.n)}»</b>. ${esc(s.x)}`+(s.a.startsWith("пример")?"":` <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Послушать</a>`);
+ $("hPrev").disabled=hv===0;$("hNext").disabled=hv===HN_DAYS-1;
+ hLoad(D.mel,D.bpm);
+}
+function hRenderWeeks(){
+ $("hWeeks").innerHTML=HW.map((w,wi)=>`<div class="wk"><h3>Неделя ${wi+1}. ${esc(w.t)} <span>· ${esc(w.song.n)}</span></h3><div class="dots">${[0,1,2,3,4,5,6].map(d=>{const i=wi*7+d,r=HS[i],p=r&&r.b&&r.b.some(Boolean);return `<button type="button" data-i="${i}" class="${hIsDone(i)?"d":p?"p":""}${i===hv?" cur":""}" aria-label="День ${i+1}">${i+1}</button>`}).join("")}</div></div>`).join("");
+}
+function hRenderAll(){hRenderStats();hRenderDay();hRenderWeeks()}
+
+/* схема ханга в уроке */
+function hRenderPad(){
+ $("hPad").innerHTML=HANG.map((h,i)=>`<div data-i="${i}" class="${i===12?"ding":hHome(i)?"home":""}"><b>${hLab(i)}</b><small>${hRu(i)}</small></div>`).join("");
+}
+const hCell=i=>document.querySelector(`#hPad div[data-i="${i}"]`);
+function hFlash(i,cls,ms){const el=hCell(i);if(!el)return;el.classList.add(cls||"hit");setTimeout(()=>el.classList.remove(cls||"hit"),ms||220)}
+
+/* плеер мелодий */
+let HM=null,hSrc="song",hBpm=70,hPlay=false,hTimer=0,hRaf=0,hNextT=0,hPos=0,hAcc=0,hCin=0,hQ=[],hEndT=0,hList=[],hHi=true,hOnEnd=null;
+let hMode=null,fIdx=0,fErr=0,earPh=0,earPos=0,earWait=false;
+function hNotes(){return HM.flat.filter(n=>n.i>=0)}
+function hLoad(src,bpm){
+ hStop();hSrc=src;const D=hDayOf(hv),w=D.w;
+ const m=src==="ex"?w.ex:src==="ost"?OST[w.ost]:w.song;
+ const ph=parseMel(m.s);let k=0;const flat=[];ph.forEach((p,pi)=>p.forEach(n=>flat.push(Object.assign({k:k++,pi},n))));
+ HM={n:m.n,ph,flat};
+ if(bpm)hSetBpm(bpm);else hSetBpm(m.bpm||m.b0||70);
+ $("hLoop").checked=src==="ost";
+ document.querySelectorAll("#hSrc button").forEach(b=>{const on=b.dataset.s===src;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});
+ $("hmTitle").textContent=m.n;
+ hChips();hMsg(src==="ost"?"Подложка для импровизации: включи «По кругу» и играй сверху.":"Нажми «Слушать», «По подсказке» или «На слух».");
+}
+function hChips(hide){
+ $("hChips").innerHTML=HM.ph.map((p,pi)=>`<div class="ph" data-p="${pi}">${p.map(()=>"").join("")}</div>`).join("");
+ let k=0;HM.ph.forEach((p,pi)=>{const row=$("hChips").children[pi];row.innerHTML=p.map(n=>{const kk=k++;const w=Math.round(26+Math.min(n.d,6)*7);
+  return n.i<0?`<span class="r" data-k="${kk}" style="width:${w}px">·</span>`:`<span data-k="${kk}" class="${hHome(n.i)?"home":""}" style="width:${w}px">${hide&&hide(pi)?"?":hLab(n.i)}</span>`}).join("")});
+}
+const hChip=k=>document.querySelector(`#hChips span[data-k="${k}"]`);
+function hMsg(t){$("hMsg").textContent=t}
+function hSetBpm(v){hBpm=Math.max(40,Math.min(160,Math.round(v)));$("hBpm").value=hBpm;$("hBpmO").textContent=hBpm}
+function hSched(){
+ const e8=60/hBpm/2;
+ while(hNextT<ac.currentTime+0.12){
+  if(hCin>0){SND.click(hNextT,hCin===4);hNextT+=e8*2;hCin--;continue}
+  if(hPos>=hList.length){if($("hLoop").checked&&hMode==="listen"){hPos=0}else{if(!hEndT)hEndT=hNextT+0.3;break}}
+  const n=hList[hPos];
+  if(n.i>=0)hangNote(hNextT,HANG[n.i][0],n.i===12,96);
+  if($("hClick").checked&&hMode==="listen"){for(let b=Math.ceil(hAcc/2)*2;b<hAcc+n.d-1e-6;b+=2)SND.click(hNextT+(b-hAcc)*e8,b%8===0)}
+  hQ.push([hNextT,n.k,n.i]);
+  hNextT+=n.d*e8;hAcc+=n.d;hPos++;
+ }
+}
+let hLast=null;
+function hDraw(){
+ const t=ac.currentTime;let cur=null;
+ while(hQ.length&&hQ[0][0]<=t)cur=hQ.shift();
+ if(cur){if(hLast!=null){const c=hChip(hLast);if(c)c.classList.remove("now")}hLast=cur[1];
+  if(hHi){const c=hChip(cur[1]);if(c)c.classList.add("now");if(cur[2]>=0)hFlash(cur[2],"hit",Math.min(400,60/hBpm/2*1000*0.9+80))}}
+ if(hEndT&&t>=hEndT&&!hQ.length){hEndPlay();return}
+ if(hPlay)hRaf=requestAnimationFrame(hDraw);
+}
+function hStartPlay(list,count,hi,onEnd){
+ try{ctx();if(ac.state==="suspended")ac.resume()}catch(e){return}
+ if(playing)stop();
+ clearInterval(hTimer);cancelAnimationFrame(hRaf);
+ hList=list;hHi=hi;hOnEnd=onEnd||null;hPlay=true;hPos=0;hAcc=0;hQ=[];hEndT=0;hCin=count?4:0;hNextT=ac.currentTime+0.08;
+ hSched();hTimer=setInterval(hSched,25);hRaf=requestAnimationFrame(hDraw);
+}
+function hEndPlay(){
+ hPlay=false;clearInterval(hTimer);cancelAnimationFrame(hRaf);
+ if(hLast!=null){const c=hChip(hLast);if(c)c.classList.remove("now");hLast=null}
+ const f=hOnEnd;hOnEnd=null;if(f)f();
+}
+function hButtons(){
+ $("hListen").textContent=hMode==="listen"?"■ Стоп":"▶ Слушать";
+ $("hFollow").textContent=hMode==="follow"?"■ Стоп":"По подсказке";
+ $("hEar").textContent=hMode==="ear"?"■ Стоп":"На слух";
+ $("hAgain").hidden=hMode!=="ear";
+}
+function hClear(){document.querySelectorAll("#hPad .nx,#hPad .hint").forEach(e=>e.classList.remove("nx","hint"));document.querySelectorAll("#hChips span").forEach(c=>c.classList.remove("now","ok","err"));document.querySelectorAll("#hChips .ph").forEach(p=>p.classList.remove("cur"))}
+function hStop(){
+ hMode=null;earWait=false;
+ if(hPlay){hOnEnd=null;hEndPlay()}
+ if(HM&&$("hChips").querySelector("span"))hChips();
+ hClear();hButtons();
+}
+// Слушать
+function hListen(){
+ if(hMode==="listen"){hStop();hMsg("Остановлено.");return}
+ hStop();hMode="listen";hButtons();hMsg(hSrc==="ost"?"Играй сверху, пока звучит подложка.":"Слушай и следи за номерами.");
+ hStartPlay(HM.flat,true,true,()=>{hMode=null;hButtons();hMsg("Готово. Теперь твоя очередь: «По подсказке» или «На слух».")});
+}
+// По подсказке: мигает следующая нота, играешь в своём темпе
+function hFollowMark(){
+ document.querySelectorAll("#hPad .nx").forEach(e=>e.classList.remove("nx"));
+ const ns=hNotes();if(fIdx>=ns.length)return;
+ const n=ns[fIdx],el=hCell(n.i);if(el)el.classList.add("nx");
+ const c=hChip(n.k);if(c)c.classList.add("now");
+}
+function hFollow(){
+ if(hMode==="follow"){hStop();hMsg("Остановлено.");return}
+ hStop();hMode="follow";fIdx=0;fErr=0;hButtons();hFollowMark();
+ hMsg("Играй мигающую ноту. Темп свой, главное — без спешки.");
+}
+// На слух: фраза звучит, потом повторяешь
+function earFlat(){let k=0;const out=[];HM.ph.forEach((p,pi)=>p.forEach(n=>{if(pi===earPh)out.push(Object.assign({k},n));k++}));return out}
+function earPlayPhrase(){
+ earWait=false;hClear();
+ earFlat().forEach(n=>{const c=hChip(n.k);if(c&&n.i>=0)c.textContent="?"});
+ const row=document.querySelector(`#hChips .ph[data-p="${earPh}"]`);if(row)row.classList.add("cur");
+ hMsg("Фраза "+(earPh+1)+" из "+HM.ph.length+": слушай…");
+ hStartPlay(earFlat(),false,false,()=>{if(hMode!=="ear")return;earWait=true;earPos=0;hMsg("Твоя очередь: повтори фразу "+(earPh+1)+".")});
+}
+function hEar(){
+ if(hMode==="ear"){hStop();hMsg("Остановлено.");return}
+ hStop();hMode="ear";earPh=0;fErr=0;hButtons();
+ hChips(()=>true);earPlayPhrase();
+}
+function hCheck(i){
+ if(hMode==="follow"){
+  const ns=hNotes();if(fIdx>=ns.length)return;const n=ns[fIdx],c=hChip(n.k);
+  if(i===n.i){if(c){c.classList.remove("now","err");c.classList.add("ok")}fIdx++;
+   if(fIdx>=ns.length){document.querySelectorAll("#hPad .nx").forEach(e=>e.classList.remove("nx"));hMode=null;hButtons();hMsg(fErr?"Сыграно! Промахов: "+fErr+". Ещё раз — и их будет меньше.":"Сыграно без единого промаха!")}
+   else hFollowMark()}
+  else{fErr++;if(c){c.classList.remove("err");void c.offsetWidth;c.classList.add("err")}}
+  return;
+ }
+ if(hMode==="ear"&&earWait){
+  const ns=earFlat().filter(n=>n.i>=0),n=ns[earPos],c=hChip(n.k);
+  if(i===n.i){if(c){c.textContent=hLab(n.i);c.classList.remove("err");c.classList.add("ok")}earPos++;
+   if(earPos>=ns.length){earWait=false;
+    if(earPh>=HM.ph.length-1){hMode=null;hButtons();hClear();hMsg(fErr?"Вся мелодия на слух! Подсказок: "+fErr+".":"Вся мелодия на слух и без подсказок!")}
+    else{hMsg("Точно! Дальше…");setTimeout(()=>{if(hMode!=="ear")return;earPh++;earPlayPhrase()},900)}}}
+  else{fErr++;hFlash(n.i,"hint",700);if(c){c.classList.remove("err");void c.offsetWidth;c.classList.add("err")}}
+ }
+}
+function hangHit(i){
+ try{ctx();if(ac.state==="suspended")ac.resume();hangNote(ac.currentTime+0.005,HANG[i][0],i===12,VEL)}catch(e){}
+ hFlash(i);hCheck(i);
+}
+// Пэд во вкладке «Ханг» всегда звучит как ханг и проверяет ноты
+const _hitDrum=hit;
+hit=function(i){if(document.body.dataset.view==="hang"){hangHit(i);return}_hitDrum(i)};
+$("hPad").addEventListener("pointerdown",e=>{const d=e.target.closest("div[data-i]");if(!d)return;e.preventDefault();VEL=100;hangHit(+d.dataset.i)});
+$("hListen").addEventListener("click",hListen);
+$("hFollow").addEventListener("click",hFollow);
+$("hEar").addEventListener("click",hEar);
+$("hAgain").addEventListener("click",()=>{if(hMode==="ear"&&!hPlay)earPlayPhrase()});
+$("hSrc").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;const D=hDayOf(hv);hLoad(b.dataset.s,b.dataset.s==="song"&&D.mel==="song"?D.bpm:null)});
+$("hBpm").addEventListener("input",e=>hSetBpm(+e.target.value));
+$("hMinus").addEventListener("click",()=>hSetBpm(hBpm-5));
+$("hPlus").addEventListener("click",()=>hSetBpm(hBpm+5));
+$("hPrev").addEventListener("click",()=>{if(hv>0){hv--;hRenderDay();hRenderWeeks()}});
+$("hNext").addEventListener("click",()=>{if(hv<HN_DAYS-1){hv++;hRenderDay();hRenderWeeks()}});
+$("hTodayB").addEventListener("click",()=>{hv=hCur();hRenderDay();hRenderWeeks()});
+$("hWeeks").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;hv=+b.dataset.i;hRenderDay();hRenderWeeks();$("hToday").scrollIntoView({behavior:"smooth",block:"start"})});
+$("hBlocks").addEventListener("change",e=>{
+ const k=+e.target.dataset.k;if(isNaN(k))return;
+ const D=hDayOf(hv),r=HS[hv]||{b:D.bl.map(()=>false),date:null};
+ r.b=D.bl.map((_,j)=>j===k?e.target.checked:!!r.b[j]);
+ r.date=r.b.every(Boolean)?(r.date||today()):null;
+ HS[hv]=r;hPersist();sendRemind();
+ hRenderStats();hRenderWeeks();
+ e.target.closest(".blk").classList.toggle("done",e.target.checked);
+ if(r.b.every(Boolean)&&!hMode){const nt=$("hNote"),td=hDoneToday();nt.hidden=false;nt.className="note ok";nt.textContent=(hv===HN_DAYS-1?"Курс пройден целиком. Возвращайся к любой песне и играй её по-своему.":"День закрыт. "+(td?"На сегодня достаточно, завтра следующий.":"")).trim()}
+});
+hRenderPad();hRenderAll();
 
 /* напоминания (только в приложении для iPhone) */
 const RK="drum-remind-v1";
 function sendRemind(){
  if(!APP)return;
  let r={on:false,time:"19:00"};try{r=Object.assign(r,JSON.parse(localStorage.getItem(RK)||"{}"))}catch(e){}
- const done=Object.entries(S).some(([k,v])=>v&&v.date===today()&&isDone(+k));
+ const done=Object.entries(S).some(([k,v])=>v&&v.date===today()&&isDone(+k))||hDoneToday();
  toApp({type:"remind",on:!!r.on,time:r.time,skipToday:done});
 }
 if(APP){
