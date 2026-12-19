@@ -9,7 +9,7 @@ declare class PadMidiModule extends NativeModule<PadMidiModuleEvents> {
   requestNotifications(): Promise<boolean>;
   scheduleReminders(hour: number, minute: number, title: string, body: string, skipToday: boolean): void;
   cancelReminders(): void;
-  lockZoom(): void;
+  lockZoom(): Promise<void>;
 }
 
 // null в Expo Go и на платформах без модуля.
