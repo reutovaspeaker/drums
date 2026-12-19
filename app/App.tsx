@@ -50,6 +50,7 @@ export default function App() {
     // с экрана блокировки. WebView не всегда сам сообщает странице, что она скрыта.
     const sub = AppState.addEventListener('change', (s) => {
       if (s !== 'active') web.current?.injectJavaScript('window.appBackground&&window.appBackground();true;');
+      else PadMidi?.lockZoom?.();
     });
     return () => sub.remove();
   }, []);
@@ -93,6 +94,8 @@ export default function App() {
     }
     if (msg.type === 'ready') {
       setReady(true);
+      // Старая сборка модуля без lockZoom не ломается: вызов просто пропускается.
+      PadMidi?.lockZoom?.();
     } else if (msg.type === 'jserror') {
       note('Ошибка страницы: ' + msg.data);
     } else if (msg.type === 'midi-start') {

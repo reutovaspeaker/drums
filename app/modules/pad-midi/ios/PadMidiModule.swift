@@ -3,6 +3,7 @@ import CoreMIDI
 import CoreAudioKit
 import UIKit
 import UserNotifications
+import WebKit
 
 // Принимает MIDI с любого подключённого контроллера (USB‑C или Bluetooth MIDI)
 // и отправляет в JS события onNote { note, velocity } и onDevices { names }.
@@ -11,6 +12,7 @@ public class PadMidiModule: Module {
   private var inputPort = MIDIPortRef()
   private var started = false
   private var btCloser: BluetoothCloser?
+  private var zoomWatch: [ObjectIdentifier: NSKeyValueObservation] = [:]
 
   public func definition() -> ModuleDefinition {
     Name("PadMidi")
@@ -79,14 +81,58 @@ public class PadMidiModule: Module {
       }
     }
 
+    // Страница не должна увеличиваться: двойной тап и щипок выключены прямо в WKWebView,
+    // а если масштаб всё же сбился, он сразу возвращается к обычному.
+    Function("lockZoom") {
+      self.lockZoomEverywhere()
+    }.runOnQueue(.main)
+
     Function("cancelReminders") {
       UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: (0..<14).map { "practice-\($0)" })
     }
 
     OnDestroy {
+      self.zoomWatch.values.forEach { $0.invalidate() }
       if self.started {
         MIDIPortDispose(self.inputPort)
         MIDIClientDispose(self.client)
+      }
+    }
+  }
+
+  private func lockZoomEverywhere() {
+    for scene in UIApplication.shared.connectedScenes {
+      guard let ws = scene as? UIWindowScene else { continue }
+      for w in ws.windows {
+        for wv in webViews(in: w) { lockZoom(wv) }
+      }
+    }
+  }
+
+  private func webViews(in v: UIView) -> [WKWebView] {
+    if let wv = v as? WKWebView { return [wv] }
+    return v.subviews.flatMap { webViews(in: $0) }
+  }
+
+  private func lockZoom(_ wv: WKWebView) {
+    let sv = wv.scrollView
+    sv.pinchGestureRecognizer?.isEnabled = false
+    sv.bouncesZoom = false
+    // Двойной тап одним пальцем: этим жестом WebKit увеличивает страницу.
+    for v in [sv] + sv.subviews {
+      for g in v.gestureRecognizers ?? [] {
+        if let t = g as? UITapGestureRecognizer, t.numberOfTapsRequired == 2, t.numberOfTouchesRequired == 1 {
+          t.isEnabled = false
+        }
+      }
+    }
+    if sv.zoomScale > 1.01 { sv.setZoomScale(1, animated: true) }
+    let key = ObjectIdentifier(sv)
+    if zoomWatch[key] == nil {
+      zoomWatch[key] = sv.observe(\.zoomScale, options: [.new]) { sv, _ in
+        if sv.zoomScale > 1.01 {
+          DispatchQueue.main.async { sv.setZoomScale(1, animated: true) }
+        }
       }
     }
   }
