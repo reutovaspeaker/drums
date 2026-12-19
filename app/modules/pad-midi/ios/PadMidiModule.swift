@@ -83,7 +83,8 @@ public class PadMidiModule: Module {
 
     // Страница не должна увеличиваться: двойной тап и щипок выключены прямо в WKWebView,
     // а если масштаб всё же сбился, он сразу возвращается к обычному.
-    Function("lockZoom") {
+    // Асинхронная: только у AsyncFunction есть runOnQueue, а UIKit трогаем лишь на главном потоке.
+    AsyncFunction("lockZoom") {
       self.lockZoomEverywhere()
     }.runOnQueue(.main)
 
