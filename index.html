@@ -117,7 +117,7 @@ button.pri{background:var(--red);color:#fff;border-color:var(--red)}
 .learn button{min-height:40px;padding:0 10px;font-size:14px;border-left:6px solid var(--c)}
 .learn button.on{outline:3px solid var(--acc)}
 .bk{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#1d1a1f;padding:calc(env(safe-area-inset-top,0px) + 6px) max(4vw,12px) 6px}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:#1d1a1f;padding:calc(env(safe-area-inset-top,0px) + 6px) max(4vw,12px) 6px}
 .tabs a{min-height:44px;display:grid;place-items:center;color:#fff;text-decoration:none;font-weight:600;border-radius:10px}
 .tabs a.on{background:var(--red)}
 body[data-view=play]{background:#141116;position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column;overscroll-behavior:none}
@@ -136,6 +136,15 @@ body[data-view=play] :is(header,main,.lower,#vSet),body[data-view=settings] :is(
 .sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
 .sgrid .midi{margin:0}
 @media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr)}.bar .lab{text-align:left}.bar .cap{grid-column:1}.wk{grid-template-columns:minmax(0,1fr)}}
+/* гитара (отдельная страница guitar/ во фрейме) */
+body[data-view=guitar]{position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column}
+body[data-view=guitar] .tabs{position:static;flex:none}
+body[data-view=guitar] .tabs a.on{background:#0e6b58}
+body[data-view=guitar]>:not(.tabs,#vGtr,script){display:none!important}
+#vGtr{display:none;flex:1;min-height:0}
+body[data-view=guitar] #vGtr{display:block}
+#vGtr iframe{border:0;width:100%;height:100%;display:block;background:#f7f8f5}
+@media(max-width:420px){.tabs{gap:3px;padding-left:6px;padding-right:6px}.tabs a{font-size:14px;letter-spacing:-.2px}}
 /* ханг-курс */
 #vHang{--red:#0f766e;--red2:light-dark(#0b5e57,#3cc4b4)}
 body[data-view=hang] .tabs a.on{background:#0f766e}
@@ -164,7 +173,8 @@ body:not([data-view=hang]) #vHang,body[data-view=hang]>:is(header,main,.lower,#v
 </style>
 </head>
 <body data-view="learn">
-<nav class="tabs" id="tabs"><a href="#learn" data-v="learn">Барабаны</a><a href="#hang" data-v="hang">Ханг</a><a href="#play" data-v="play">Игра</a><a href="#settings" data-v="settings">Настройки</a></nav>
+<nav class="tabs" id="tabs"><a href="#learn" data-v="learn">Барабаны</a><a href="#hang" data-v="hang">Ханг</a><a href="#guitar" data-v="guitar">Гитара</a><a href="#play" data-v="play">Игра</a><a href="#settings" data-v="settings">Настройки</a></nav>
+<section id="vGtr"><iframe id="gtrFrame" title="Гитара каждый день" allow="microphone; autoplay" data-src="guitar/index.html"></iframe></section>
 <header class="band">
  <div class="wrap">
   <div>
@@ -623,7 +633,8 @@ $("dBlocks").addEventListener("change",e=>{
 
 renderAll();
 function route(){
- const v=(location.hash||"").slice(1),view=["play","settings","hang"].includes(v)?v:"learn";
+ const v=(location.hash||"").slice(1),view=["play","settings","hang","guitar"].includes(v)?v:"learn";
+ if(view==="guitar")gtrOpen();else gtrStop();
  if(view!=="hang")try{hStop()}catch(e){}
  if(view!=="learn"&&playing)stop();
  document.body.dataset.view=view;
@@ -632,6 +643,10 @@ function route(){
  window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);
+// Вкладка «Гитара»: страница guitar/ во фрейме (в приложении — встроенная копия)
+function gtrOpen(){const f=document.getElementById("gtrFrame");if(f.dataset.on)return;f.dataset.on=1;if(window.GTR_HTML)f.srcdoc=window.GTR_HTML;else f.src=f.dataset.src}
+function gtrStop(){const f=document.getElementById("gtrFrame");if(f&&f.dataset.on)try{f.contentWindow.postMessage("gtr-stop","*")}catch(e){}}
+window.addEventListener("message",e=>{const d=e.data;if(d&&d.gtr==="mic"&&window.ReactNativeWebView)window.ReactNativeWebView.postMessage(JSON.stringify({type:"mic",on:!!d.on}))});
 document.addEventListener("touchmove",e=>{if(document.body.dataset.view==="play")e.preventDefault()},{passive:false});
 
 /* MIDI */
@@ -718,7 +733,7 @@ function sleepAudio(){
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden)sleepAudio()});
 window.addEventListener("pagehide",sleepAudio);
-window.appBackground=sleepAudio;
+window.appBackground=()=>{sleepAudio();gtrStop()};
 // Страница не увеличивается двойным тапом и щипком: это мешает стучать по пэдам.
 // Если масштаб всё-таки сбился, сразу возвращаем обычный.
 {
