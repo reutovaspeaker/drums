@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Барабаны каждый день</title>
 <meta name="description" content="Самоучитель по барабанам: 231 день по 10–15 минут, драм-плеер, метроном и подключение MIDI-пэда.">
 <meta name="theme-color" content="#c8102e">
@@ -630,6 +630,16 @@ function sleepAudio(){
 document.addEventListener("visibilitychange",()=>{if(document.hidden)sleepAudio()});
 window.addEventListener("pagehide",sleepAudio);
 window.appBackground=sleepAudio;
+// Страница не увеличивается двойным тапом и щипком: это мешает стучать по пэдам.
+// Если масштаб всё-таки сбился, сразу возвращаем обычный.
+{
+ const vp=document.querySelector('meta[name="viewport"]'),VP=vp.content;
+ ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+ document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
+ const unzoom=()=>{const v=window.visualViewport;if(!v||v.scale<=1.01)return;vp.content=VP.replace("maximum-scale=1","maximum-scale=1.01");setTimeout(()=>{vp.content=VP},50)};
+ if(window.visualViewport)visualViewport.addEventListener("resize",unzoom);
+ window.unzoom=unzoom;
+}
 $("bMidi").addEventListener("click",async()=>{
  try{ctx();ac.resume()}catch(e){}
  if(APP){toApp({type:"midi-start"});return}
