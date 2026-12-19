@@ -22,7 +22,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": false,
+          "microphonePermission": "Нужно, чтобы слушать гитару в самоучителе.",
           "enableBackgroundPlayback": false,
           "recordAudioAndroid": false
         }

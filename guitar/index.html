@@ -28,6 +28,8 @@ h1,h2,h3{font-family:Unbounded,"Golos Text",system-ui,sans-serif;line-height:1.0
 .tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#13201b;padding:calc(env(safe-area-inset-top,0px) + 6px) max(4vw,12px) 6px}
 .tabs a{min-height:44px;display:grid;place-items:center;color:#fff;text-decoration:none;font-weight:600;border-radius:10px;font-size:15px}
 .tabs a.on{background:var(--c1)}
+.emb .tabs{background:var(--card);border-bottom:1px solid var(--line);padding-top:6px}
+.emb .tabs a{color:var(--ink)}.emb .tabs a.on{color:#fff}
 header{background:var(--c1);color:#fff}
 header .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between}
 header h1{font-size:clamp(28px,5vw,48px);font-weight:800}
@@ -199,7 +201,7 @@ footer{color:var(--mut);font-size:14px}
   <div class="row"><label>Тема</label><div class="seg" id="theme"><button data-t="auto">Как в системе</button><button data-t="light">Светлая</button><button data-t="dark">Тёмная</button></div></div>
   <div class="row"><label>Прогресс</label><p>Прогресс хранится в этом браузере. Чтобы перенести его на другое устройство, скачай копию и загрузи её там.</p>
    <div class="btns"><button id="bSave">Скачать копию прогресса</button><button id="bLoad">Загрузить копию</button><button id="bReset">Начать заново</button><input type="file" id="bFile" accept="application/json,.json" hidden></div></div>
-  <div class="row"><label>Барабаны</label><p>Самоучитель по барабанам и хангу живёт здесь же: <a href="../" style="color:var(--c2);font-weight:600">Барабаны каждый день</a>.</p></div>
+  <div class="row" id="drumsRow"><label>Барабаны</label><p>Самоучитель по барабанам и хангу живёт здесь же: <a href="../" target="_top" style="color:var(--c2);font-weight:600">Барабаны каждый день</a>.</p></div>
  </div>
 </div></section>
 </main>
@@ -431,7 +433,7 @@ async function mic(){
  catch(e){heard(e&&e.name==="NotAllowedError"?"Нет доступа к микрофону. Разреши его в настройках браузера для этого сайта.":"Микрофон не включился: "+(e&&e.message||e));return false}
  const src=A.ac.createMediaStreamSource(A.stream);A.an=A.ac.createAnalyser();A.an.fftSize=4096;A.an.smoothingTimeConstant=0;src.connect(A.an);
  A.td=new Float32Array(A.an.fftSize);A.bw=A.ac.sampleRate/A.an.fftSize;A.on=true;A.hist=[];
- A.timer=setInterval(frame,20);$$(".micbtn").forEach(b=>b.textContent="🎤 Микрофон включён");$("#tMic").textContent="🎤 Микрофон включён";$("#sMic").textContent="🎤 Микрофон включён";
+ A.timer=setInterval(frame,20);toParent(true);$$(".micbtn").forEach(b=>b.textContent="🎤 Микрофон включён");$("#tMic").textContent="🎤 Микрофон включён";$("#sMic").textContent="🎤 Микрофон включён";
  return true;
 }
 function yin(buf,sr){
@@ -470,7 +472,7 @@ function presR(fr,m,ref){const f0=mf(ref);let s=0,n=0;for(let h=1;h<=8;h++){if(f
 function hearNotes(ms,since,now){
  if(!now||now.rms<gateRms()||now.t-A.mute<0.15)return false;
  if(ms.length===1&&A.onset>=since&&now.clar>0.8&&now.pitch){const c=fm(now.pitch)-ms[0];if(Math.abs(c)<0.45||Math.abs(c-12)<0.45||Math.abs(c+12)<0.45)return true}
- const past=histAt(Math.max(since,now.t-0.25));if(!past||past===now)return false;
+ const past=histAt(Math.max(since+0.1,now.t-0.25));if(!past||past===now||past.t<since+0.05)return false;
  let rise=false;
  for(const m of ms){
   const p=pres(now,m);if(p<TH())return false;
@@ -511,6 +513,12 @@ function pluck(m,t,v=.5){const s=A.ac.createBufferSource();s.buffer=ksBuf(m);con
 function strum(ch,t,v=.32){chordNotes(ch).forEach((n,k)=>pluck(OPEN[n.s]+n.f,t+k*.018,v))}
 function click(t,acc){const o=A.ac.createOscillator(),g=A.ac.createGain();o.frequency.value=acc?2200:1600;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(acc?.5:.3,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);g.connect(A.out);o.start(t);o.stop(t+.06);live.add(o);o.onended=()=>live.delete(o)}
 function stopSound(){for(const s of live){try{s.stop()}catch(e){}}live.clear();A.mute=0}
+// Встроено во вкладку «Гитара» барабанного приложения
+const EMB=window.parent!==window;
+function toParent(on){if(EMB)try{parent.postMessage({gtr:"mic",on},"*")}catch(e){}}
+function micOff(){if(!A.on)return;clearInterval(A.timer);try{A.stream.getTracks().forEach(t=>t.stop())}catch(e){}A.on=false;A.an=null;A.rms=0;heard("Микрофон выключен");$$(".micbtn").forEach(b=>b.textContent="🎤 Включить микрофон");$("#tMic").textContent="🎤 Включить микрофон";$("#sMic").textContent="🎤 Проверить микрофон";toParent(false)}
+addEventListener("message",e=>{if(e.source===parent&&e.data==="gtr-stop"){stopAll();micOff()}});
+if(EMB){document.documentElement.classList.add("emb");document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();location.hash=a.getAttribute("href")}})}
 /* ================= ИНДИКАЦИЯ ================= */
 function heard(txt){$("#heard").textContent=txt;$("#heard2").textContent=txt}
 function lvlPct(r){return Math.max(0,Math.min(100,(20*Math.log10(r+1e-9)+70)/60*100))}
@@ -576,7 +584,7 @@ function onWait(t,f){
 }
 function advance(heardIt){
  const e=P.pr.evs[P.i],g=evEl(P.i);if(g){g.classList.remove("cur");g.classList.add("ok")}
- P.i++;P.since=A.ac?A.ac.currentTime:0;P.hold=P.since+0.11;
+ P.i++;P.since=A.ac?A.ac.currentTime:0;P.hold=P.since+0.13;
  if(heardIt&&$("#plMsg").classList.contains("bad"))msg("Есть!","ok");
  if(P.i>=P.pr.evs.length){finish(null);return}
  setCur(P.i);
@@ -587,7 +595,7 @@ function onTempo(t,f){
  while(P.j<evs.length){
   const e=evs[P.j],et=P.t0+e.t*P.us+lat;
   if(t>et+0.26){const g=evEl(P.j);g&&g.classList.add("bad");P.j++;continue}
-  if(t>=et-0.14){const prev=P.j>0?P.t0+evs[P.j-1].t*P.us+lat+0.06:0;if(hearEv(e,Math.max(et-0.2,prev),f)){const g=evEl(P.j);g&&g.classList.add("ok");P.hits++;P.j++;continue}}
+  if(t>=et-0.14){const prev=P.j>0?P.t0+evs[P.j-1].t*P.us+lat+0.04:0;if(hearEv(e,Math.max(et-0.2,prev),f)){const g=evEl(P.j);g&&g.classList.add("ok");P.hits++;P.j++;continue}}
   break;
  }
  if(P.j>=evs.length)finish(Math.round(P.hits/evs.length*100));
@@ -691,8 +699,9 @@ A.lis.add(onTune);A.lis.add(onChordTest);
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&(P.run||P.listen))stopAll()});
 addEventListener("hashchange",route);
 $$("[data-mode]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.mode===P.mode));
+if(EMB)$("#drumsRow").hidden=true;
 theme();renderWeeks();renderTuner();renderChords();renderLesson();renderStats();route();
-if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 window.__G={A,P,EX,parse,openEx,DAYS};
 </script>
 </body>

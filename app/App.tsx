@@ -98,6 +98,9 @@ export default function App() {
       PadMidi?.lockZoom?.();
     } else if (msg.type === 'jserror') {
       note('Ошибка страницы: ' + msg.data);
+    } else if (msg.type === 'mic') {
+      // Гитара слушает микрофон: запись разрешаем только пока он включён, звук остаётся в динамике.
+      setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'doNotMix', allowsRecording: msg.on === true }).catch(() => {});
     } else if (msg.type === 'midi-start') {
       sendDevices(PadMidi ? PadMidi.start() : []);
     } else if (msg.type === 'remind') {
@@ -119,6 +122,7 @@ export default function App() {
         onMessage={onMessage}
         mediaPlaybackRequiresUserAction={false}
         allowsInlineMediaPlayback
+        mediaCapturePermissionGrantType="grant"
         bounces={false}
         contentInsetAdjustmentBehavior="never"
         automaticallyAdjustContentInsets={false}
