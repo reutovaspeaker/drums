@@ -429,9 +429,9 @@ function setVol(){if(A.out)A.out.gain.value=Math.pow(SET.vol/100,1.6)*1.2}
 const gateRms=()=>0.03*Math.pow(10,-2*SET.sens/100);
 async function mic(){
  ctx();if(A.on)return true;
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){heard(window.ReactNativeWebView?"Без интернета микрофон в приложении не работает. Подключись к сети, закрой гитару стрелкой ← и открой снова.":"Этот браузер не даёт доступ к микрофону"+(window.isSecureContext?"":" (страница открыта не по https)")+". Открой страницу в Safari или Chrome.");return false}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micErr(window.ReactNativeWebView?"Без интернета микрофон в приложении не работает. Подключись к сети, закрой гитару стрелкой ← и открой снова.":"Этот браузер не даёт доступ к микрофону"+(window.isSecureContext?"":" (страница открыта не по https)")+". Открой страницу в Safari или Chrome.");return false}
  try{A.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
- catch(e){heard(e&&e.name==="NotAllowedError"?"Нет доступа к микрофону. Разреши его в настройках браузера для этого сайта.":"Микрофон не включился: "+(e&&e.message||e));return false}
+ catch(e){micErr(e&&e.name==="NotAllowedError"?"Нет доступа к микрофону. Разреши его в настройках браузера для этого сайта.":"Микрофон не включился: "+(e&&e.message||e));return false}
  const src=A.ac.createMediaStreamSource(A.stream);A.an=A.ac.createAnalyser();A.an.fftSize=4096;A.an.smoothingTimeConstant=0;src.connect(A.an);
  A.td=new Float32Array(A.an.fftSize);A.bw=A.ac.sampleRate/A.an.fftSize;A.on=true;A.hist=[];
  A.timer=setInterval(frame,20);toParent(true);$$(".micbtn").forEach(b=>b.textContent="🎤 Микрофон включён");$("#tMic").textContent="🎤 Микрофон включён";$("#sMic").textContent="🎤 Микрофон включён";
@@ -524,6 +524,7 @@ addEventListener("message",e=>{if(e.source===parent&&e.data==="gtr-stop"){stopAl
 if(EMB){document.documentElement.classList.add("emb");document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();location.hash=a.getAttribute("href")}})}
 /* ================= ИНДИКАЦИЯ ================= */
 function heard(txt){$("#heard").textContent=txt;$("#heard2").textContent=txt}
+function micErr(txt){heard(txt);$("#tHz").textContent=txt;msg(txt,"bad")}
 function lvlPct(r){return Math.max(0,Math.min(100,(20*Math.log10(r+1e-9)+70)/60*100))}
 let lastLbl=0;
 function drawLevel(){
