@@ -28,6 +28,7 @@ h1,h2,h3{font-family:Unbounded,"Golos Text",system-ui,sans-serif;line-height:1.0
 .tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#13201b;padding:calc(env(safe-area-inset-top,0px) + 6px) max(4vw,12px) 6px}
 .tabs a{min-height:44px;display:grid;place-items:center;color:#fff;text-decoration:none;font-weight:600;border-radius:10px;font-size:15px}
 .tabs a.on{background:var(--c1)}
+.app .tabs{gap:3px;padding-left:6px;padding-right:6px}.app .tabs a{font-size:14px;letter-spacing:-.2px}
 .emb .tabs{background:var(--card);border-bottom:1px solid var(--line);padding-top:6px}
 .emb .tabs a{color:var(--ink)}.emb .tabs a.on{color:#fff}
 header{background:var(--c1);color:#fff}
@@ -428,7 +429,7 @@ function setVol(){if(A.out)A.out.gain.value=Math.pow(SET.vol/100,1.6)*1.2}
 const gateRms=()=>0.03*Math.pow(10,-2*SET.sens/100);
 async function mic(){
  ctx();if(A.on)return true;
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){heard("Этот браузер не даёт доступ к микрофону. Открой страницу в Safari или Chrome по https.");return false}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){heard(window.ReactNativeWebView?"Без интернета микрофон в приложении не работает. Подключись к сети, закрой гитару стрелкой ← и открой снова.":"Этот браузер не даёт доступ к микрофону"+(window.isSecureContext?"":" (страница открыта не по https)")+". Открой страницу в Safari или Chrome.");return false}
  try{A.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
  catch(e){heard(e&&e.name==="NotAllowedError"?"Нет доступа к микрофону. Разреши его в настройках браузера для этого сайта.":"Микрофон не включился: "+(e&&e.message||e));return false}
  const src=A.ac.createMediaStreamSource(A.stream);A.an=A.ac.createAnalyser();A.an.fftSize=4096;A.an.smoothingTimeConstant=0;src.connect(A.an);
@@ -515,7 +516,9 @@ function click(t,acc){const o=A.ac.createOscillator(),g=A.ac.createGain();o.freq
 function stopSound(){for(const s of live){try{s.stop()}catch(e){}}live.clear();A.mute=0}
 // Встроено во вкладку «Гитара» барабанного приложения
 const EMB=window.parent!==window;
-function toParent(on){if(EMB)try{parent.postMessage({gtr:"mic",on},"*")}catch(e){}}
+const RNW=window.ReactNativeWebView; // открыто в приложении для iPhone отдельным экраном
+function toParent(on){if(RNW)try{RNW.postMessage(JSON.stringify({type:"mic",on}))}catch(e){}if(EMB)try{parent.postMessage({gtr:"mic",on},"*")}catch(e){}}
+window.gtrStop=()=>{stopAll();micOff()};
 function micOff(){if(!A.on)return;clearInterval(A.timer);try{A.stream.getTracks().forEach(t=>t.stop())}catch(e){}A.on=false;A.an=null;A.rms=0;heard("Микрофон выключен");$$(".micbtn").forEach(b=>b.textContent="🎤 Включить микрофон");$("#tMic").textContent="🎤 Включить микрофон";$("#sMic").textContent="🎤 Проверить микрофон";toParent(false)}
 addEventListener("message",e=>{if(e.source===parent&&e.data==="gtr-stop"){stopAll();micOff()}});
 if(EMB){document.documentElement.classList.add("emb");document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();location.hash=a.getAttribute("href")}})}
@@ -699,7 +702,8 @@ A.lis.add(onTune);A.lis.add(onChordTest);
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&(P.run||P.listen))stopAll()});
 addEventListener("hashchange",route);
 $$("[data-mode]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.mode===P.mode));
-if(EMB)$("#drumsRow").hidden=true;
+if(EMB||RNW)$("#drumsRow").hidden=true;
+if(RNW){const t=$("#tabs"),a=document.createElement("a");a.href="#learn";a.textContent="←";a.setAttribute("aria-label","Назад к барабанам");a.style.fontSize="22px";a.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();window.gtrStop();RNW.postMessage(JSON.stringify({type:"close-guitar"}))});t.prepend(a);t.style.gridTemplateColumns="44px repeat(4,minmax(0,1fr))";document.documentElement.classList.add("app")}
 theme();renderWeeks();renderTuner();renderChords();renderLesson();renderStats();route();
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 window.__G={A,P,EX,parse,openEx,DAYS};

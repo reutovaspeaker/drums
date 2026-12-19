@@ -6,7 +6,7 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { WebView as RNWebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import PadMidi from './modules/pad-midi';
-import { WEB_HTML } from './src/webHtml';
+import { GTR_HTML, WEB_HTML } from './src/webHtml';
 
 // Тот же адрес, что у сайта: сохраняет одно и то же «происхождение» для localStorage.
 // В типах пакета параметр по умолчанию `undefined` превращает пропсы в never; явно задаём {}.
@@ -27,12 +27,17 @@ const BOOT_JS = `
 `;
 
 const BASE_URL = 'https://reutovaspeaker.github.io/drums/';
+// Гитара открывается отдельным экраном прямо с сайта: у страницы с настоящего https-адреса
+// WKWebView даёт доступ к микрофону. Без интернета — встроенная копия (уроки и «Послушать»).
+const GUITAR_URL = BASE_URL + 'guitar/';
 
 export default function App() {
   useKeepAwake();
   const web = useRef<WebViewRef>(null);
   const [ready, setReady] = useState(false);
   const [diag, setDiag] = useState<string[]>([]);
+  const gtrWeb = useRef<WebViewRef>(null);
+  const [gtr, setGtr] = useState<null | 'web' | 'local'>(null);
   const note = (m: string) => setDiag((d) => [...d.slice(-5), m]);
 
   useEffect(() => {
@@ -49,7 +54,10 @@ export default function App() {
     // Свёрнуто или экран заблокирован: страница глушит звук и убирает тихую дорожку
     // с экрана блокировки. WebView не всегда сам сообщает странице, что она скрыта.
     const sub = AppState.addEventListener('change', (s) => {
-      if (s !== 'active') web.current?.injectJavaScript('window.appBackground&&window.appBackground();true;');
+      if (s !== 'active') {
+        web.current?.injectJavaScript('window.appBackground&&window.appBackground();true;');
+        gtrWeb.current?.injectJavaScript('window.gtrStop&&window.gtrStop();true;');
+      }
       else PadMidi?.lockZoom?.()?.catch(() => {});
     });
     return () => sub.remove();
@@ -98,6 +106,11 @@ export default function App() {
       PadMidi?.lockZoom?.()?.catch(() => {});
     } else if (msg.type === 'jserror') {
       note('Ошибка страницы: ' + msg.data);
+    } else if (msg.type === 'guitar') {
+      setGtr('web');
+    } else if (msg.type === 'close-guitar') {
+      setGtr(null);
+      setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'doNotMix', allowsRecording: false }).catch(() => {});
     } else if (msg.type === 'mic') {
       // Гитара слушает микрофон: запись разрешаем только пока он включён, звук остаётся в динамике.
       setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'doNotMix', allowsRecording: msg.on === true }).catch(() => {});
@@ -135,6 +148,26 @@ export default function App() {
         }}
         style={styles.web}
       />
+      {gtr && (
+        <View style={styles.gtr}>
+          <WebView
+            ref={gtrWeb}
+            source={gtr === 'web' ? { uri: GUITAR_URL } : { html: GTR_HTML, baseUrl: GUITAR_URL }}
+            originWhitelist={['*']}
+            onMessage={onMessage}
+            mediaPlaybackRequiresUserAction={false}
+            allowsInlineMediaPlayback
+            mediaCapturePermissionGrantType="grant"
+            bounces={false}
+            contentInsetAdjustmentBehavior="never"
+            automaticallyAdjustContentInsets={false}
+            webviewDebuggingEnabled
+            onError={() => setGtr((g) => (g === 'web' ? 'local' : g))}
+            onHttpError={() => setGtr((g) => (g === 'web' ? 'local' : g))}
+            style={styles.web}
+          />
+        </View>
+      )}
       {!ready && (
         <View style={styles.overlay} pointerEvents="none">
           <Text style={styles.title}>Барабаны</Text>
@@ -152,6 +185,7 @@ export default function App() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#c8102e' },
   web: { flex: 1, backgroundColor: '#faf8f5' },
+  gtr: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#0e6b58' },
   overlay: {
     position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
     backgroundColor: '#c8102e',

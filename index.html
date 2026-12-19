@@ -634,6 +634,8 @@ $("dBlocks").addEventListener("change",e=>{
 renderAll();
 function route(){
  const v=(location.hash||"").slice(1),view=["play","settings","hang","guitar"].includes(v)?v:"learn";
+ if(view==="guitar"&&window.ReactNativeWebView){window.ReactNativeWebView.postMessage(JSON.stringify({type:"guitar"}));location.replace("#"+(window.gtrPrev||"learn"));return}
+ window.gtrPrev=view;
  if(view==="guitar")gtrOpen();else gtrStop();
  if(view!=="hang")try{hStop()}catch(e){}
  if(view!=="learn"&&playing)stop();
