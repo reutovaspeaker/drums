@@ -39,6 +39,11 @@ header p{margin:8px 0 0;opacity:.92;max-width:62ch}
 .stat b{display:block;font:800 clamp(28px,4.5vw,44px)/1 Unbounded,sans-serif}
 .stat span{font-size:14px;opacity:.9}
 .prog{height:10px;background:rgba(255,255,255,.25);border-radius:6px;margin-top:20px;overflow:hidden}
+.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.strip{padding:12px max(4vw,16px)}.strip .wrap{display:flex;flex-wrap:nowrap;align-items:center;gap:16px;justify-content:flex-start}
+.chip{display:inline-flex;align-items:center;gap:6px;font:800 20px/1 Unbounded,"Golos Text",system-ui,sans-serif;white-space:nowrap}.chip small{font:600 14px "Golos Text",sans-serif;opacity:.85}.chip .ic{width:20px;height:20px;stroke-width:2.4}
+.strip .prog{flex:1;margin:0}
+.nav button{display:inline-flex;align-items:center;justify-content:center}
 .prog i{display:block;height:100%;background:#fff;border-radius:6px;width:0}
 .view{display:none}.view.on{display:block}
 .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
@@ -141,11 +146,8 @@ footer{color:var(--mut);font-size:14px}
 </style>
 </head>
 <body>
-<nav class="tabs" id="tabs"><a href="#learn" data-v="learn">Уроки</a><a href="#tuner" data-v="tuner">Тюнер</a><a href="#chords" data-v="chords">Аккорды</a><a href="#settings" data-v="settings">Настройки</a></nav>
-<header class="band"><div class="wrap">
- <div><h1>Гитара каждый день</h1><p>Фингерстайл с нуля за 8 недель по 10–15 минут. Включи микрофон: приложение слушает гитару и ждёт, пока прозвучит нужная нота или аккорд.</p></div>
- <div class="stats"><div class="stat"><b id="sDay">1</b><span>день из 56</span></div><div class="stat"><b id="sStreak">0</b><span>дней подряд</span></div><div class="stat"><b id="sEx">0</b><span>упражнений пройдено</span></div></div>
-</div><div class="wrap"><div class="prog"><i id="sProg"></i></div></div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2zM22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-tuner" viewBox="0 0 24 24"><path d="M3.3 19a10 10 0 1 1 17.4 0"/><path d="M12 15l4.5-6"/><circle cx="12" cy="15.5" r="1.5"/></symbol><symbol id="i-chords" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M5 8h14M5 13h14M5 18h14M9.7 3v18M14.3 3v18"/><circle cx="9.7" cy="10.5" r="1.6" fill="currentColor"/><circle cx="14.3" cy="15.5" r="1.6" fill="currentColor"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol><symbol id="i-today" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="12" cy="15" r="2" fill="currentColor"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4.1 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.3.4 1.4 1.5 2.5 2.5 3.3z"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol></svg><nav class="tabs" id="tabs"><a href="#learn" data-v="learn" aria-label="Уроки" title="Уроки"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></a><a href="#tuner" data-v="tuner" aria-label="Тюнер" title="Тюнер"><svg class="ic" aria-hidden="true"><use href="#i-tuner"/></svg></a><a href="#chords" data-v="chords" aria-label="Аккорды" title="Аккорды"><svg class="ic" aria-hidden="true"><use href="#i-chords"/></svg></a><a href="#settings" data-v="settings" aria-label="Настройки" title="Настройки"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></a></nav>
+<header class="strip"><div class="wrap"><span class="chip" title="День курса"><svg class="ic" aria-hidden="true"><use href="#i-today"/></svg><b id="sDay">1</b><small>/56</small></span><span class="chip" title="Дней подряд"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg><b id="sStreak">0</b></span><span class="chip" title="Упражнений пройдено"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><b id="sEx">0</b></span><div class="prog"><i id="sProg"></i></div></div></header>
 
 <main>
 <section class="view band" id="v-learn"><div class="wrap grid">
@@ -153,7 +155,7 @@ footer{color:var(--mut);font-size:14px}
   <p class="kick" id="lKick"></p><h2 id="lTitle"></h2><p class="lead" id="lLead"></p>
   <ul class="blocks" id="lBlocks"></ul>
   <div class="tip" id="lTip"></div>
-  <div class="nav"><button id="prev">← Назад</button><button id="today">Сегодня</button><button id="next">Дальше →</button></div>
+  <div class="nav"><button id="prev" aria-label="Предыдущий день"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><button id="today" aria-label="К текущему дню"><svg class="ic" aria-hidden="true"><use href="#i-today"/></svg></button><button id="next" aria-label="Следующий день"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button></div>
   <div class="weeks" id="weeks"></div>
  </article>
  <section class="card player" id="pl">
@@ -295,7 +297,7 @@ const EX={
 // Курс: недели → дни → блоки [название, минуты, текст, упражнение]
 const W=[
  ["Правая рука и открытые струны",[
-  ["Знакомство с гитарой",[["Настрой гитару",3,"Открой вкладку «Тюнер», включи микрофон и дёргай струны по очереди. Крути колок, пока полоска не встанет по центру и не станет зелёной.","#tuner"],["Посадка",2,"Сядь на край стула. Гитара лежит выемкой на правой ноге, гриф чуть приподнят. Правое предплечье на верхнем ребре корпуса, кисть свободно висит над струнами возле розетки."],["Большой палец: басы",6,"Большой палец (p) играет 6-ю, 5-ю и 4-ю струны. Толкай струну вниз и чуть вперёд, к соседней. Приложение ждёт каждую ноту и подсвечивает следующую.","pB"]],"Струны считаются снизу вверх: 1-я — самая тонкая, 6-я — самая толстая. В табах верхняя линия — это 1-я струна."],
+  ["Знакомство с гитарой",[["Настрой гитару",3,"Открой тюнер (значок со стрелкой вверху), включи микрофон и дёргай струны по очереди. Крути колок, пока полоска не встанет по центру и не станет зелёной.","#tuner"],["Посадка",2,"Сядь на край стула. Гитара лежит выемкой на правой ноге, гриф чуть приподнят. Правое предплечье на верхнем ребре корпуса, кисть свободно висит над струнами возле розетки."],["Большой палец: басы",6,"Большой палец (p) играет 6-ю, 5-ю и 4-ю струны. Толкай струну вниз и чуть вперёд, к соседней. Приложение ждёт каждую ноту и подсвечивает следующую.","pB"]],"Струны считаются снизу вверх: 1-я — самая тонкая, 6-я — самая толстая. В табах верхняя линия — это 1-я струна."],
   ["Пальцы i, m, a",[["Разминка басов",3,"Медленно и ровно, звук каждой струны одинаковой громкости.","pB2"],["i, m, a",6,"Указательный (i) играет 3-ю струну, средний (m) — 2-ю, безымянный (a) — 1-ю. Подтягивай струну к ладони, кисть не двигается, работают только пальцы.","ima"],["Расслабь руку",2,"Потряси кистью. Плечо опущено, запястье почти прямое. Если рука устала, это нормально: мышцы учатся."]],"В фингерстайле каждый палец «живёт» на своей струне. Так руке не нужно думать, куда идти."],
   ["Первое арпеджио",[["Повтори i-m-a",3,"","ima"],["p-i-m-a",8,"Бас большим пальцем, затем по очереди i, m, a. Почти весь фингерстайл строится на этом движении.","pima"]],"Арпеджио — это аккорд, сыгранный по одной ноте."],
   ["Волна восьмыми",[["Медленно p-i-m-a",3,"","pima"],["Волна туда-обратно",8,"После a идём обратно: m, i. Получается ровная волна. Сначала «Ждать меня», затем попробуй «В темпе» на 50.","pimami"]],"Не смотри всё время на правую руку: пальцы найдут струны сами."],
@@ -704,7 +706,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&(P.run||P.
 addEventListener("hashchange",route);
 $$("[data-mode]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.mode===P.mode));
 if(EMB||RNW)$("#drumsRow").hidden=true;
-if(RNW){const t=$("#tabs"),a=document.createElement("a");a.href="#learn";a.textContent="←";a.setAttribute("aria-label","Назад к барабанам");a.style.fontSize="22px";a.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();window.gtrStop();RNW.postMessage(JSON.stringify({type:"close-guitar"}))});t.prepend(a);t.style.gridTemplateColumns="44px repeat(4,minmax(0,1fr))";document.documentElement.classList.add("app")}
+if(RNW){const t=$("#tabs"),a=document.createElement("a");a.href="#learn";a.innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>';a.setAttribute("aria-label","На главную");a.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();window.gtrStop();RNW.postMessage(JSON.stringify({type:"close-guitar"}))});t.prepend(a);t.style.gridTemplateColumns="44px repeat(4,minmax(0,1fr))";document.documentElement.classList.add("app")}
 theme();renderWeeks();renderTuner();renderChords();renderLesson();renderStats();route();
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 window.__G={A,P,EX,parse,openEx,DAYS};
