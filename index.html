@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Барабаны каждый день</title>
-<meta name="description" content="Самоучитель по барабанам и хангу: уроки по 10–15 минут, драм-плеер, плеер мелодий, метроном и подключение MIDI-пэда.">
-<meta name="theme-color" content="#c8102e">
+<title>Музыка каждый день</title>
+<meta name="description" content="Музыка каждый день: барабаны, ханг и гитара по 10–15 минут в день. Плееры, метроном и подключение MIDI-пэда.">
+<meta name="theme-color" content="#1d1a1f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -39,12 +39,12 @@ header p{margin:8px 0 0;opacity:.9;max-width:60ch}
 main .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
 @media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.5vw,28px)}
-.kick{color:var(--red2);font-weight:600;font-size:15px;margin:0 0 6px}
+.kick{color:var(--red2);font-weight:600;font-size:15px;margin:0 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card h2{font-size:clamp(22px,2.6vw,30px);font-weight:800}
 .lead{color:var(--mut);margin:10px 0 18px}
 .nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
 .nav button{padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-button{font:600 15px "Golos Text",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--ink);cursor:pointer}
+button{font:600 15px "Golos Text",sans-serif;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--ink);cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button.pri{background:var(--red);color:#fff;border-color:var(--red)}
 .blocks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
@@ -53,7 +53,7 @@ button.pri{background:var(--red);color:#fff;border-color:var(--red)}
 .blk input:checked{background:var(--red);border-color:var(--red)}
 .blk input:checked::after{content:"";width:16px;height:9px;border:3px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-2px)}
 .blk h3{font-size:16px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
-.blk h3 small{font:400 14px "Golos Text",sans-serif;color:var(--mut);white-space:nowrap}
+.blk h3 small{font:400 14px "Golos Text",sans-serif;color:var(--mut);white-space:nowrap;display:inline-flex;align-items:center;gap:4px}.blk h3 small .ic{width:16px;height:16px}
 .blk p{margin:6px 0 0;font-size:15.5px}
 .blk.done p{color:var(--mut)}
 .note{margin-top:16px;padding:12px 14px;border-radius:12px;border:2px dashed var(--line);font-size:15px}
@@ -90,8 +90,9 @@ button.pri{background:var(--red);color:#fff;border-color:var(--red)}
 .hands{font-size:15px;margin-top:12px}
 .weeks{display:grid;gap:10px}
 .wk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
-.wk h3{font-size:15px;font-weight:600;font-family:"Golos Text",sans-serif}
-.wk h3 span{color:var(--mut);font-weight:400}
+.wk h3{font-size:15px;font-weight:600;font-family:"Golos Text",sans-serif;line-height:1.3}
+.wk h3 b,.wk h3 span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk h3 span{color:var(--mut);font-weight:400;font-size:14px}
 .dots{display:flex;gap:6px}
 .dots button{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;font-size:12px;position:relative}
 .dots button::before{content:"";position:absolute;inset:-7px}
@@ -117,15 +118,11 @@ button.pri{background:var(--red);color:#fff;border-color:var(--red)}
 .learn button{min-height:40px;padding:0 10px;font-size:14px;border-left:6px solid var(--c)}
 .learn button.on{outline:3px solid var(--acc)}
 .bk{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:#1d1a1f;padding:calc(env(safe-area-inset-top,0px) + 6px) max(4vw,12px) 6px}
-.tabs a{min-height:44px;display:grid;place-items:center;color:#fff;text-decoration:none;font-weight:600;border-radius:10px}
-.tabs a.on{background:var(--red)}
 body[data-view=play]{background:#141116;position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column;overscroll-behavior:none}
-body[data-view=play] .tabs{position:static;flex:none}
-body[data-view=play] :is(header,main,.lower,#vSet),body[data-view=settings] :is(header,main,.lower,#vPlay),body[data-view=learn] :is(#vPlay,#vSet){display:none}
+body[data-view=play] .topbar{position:static;flex:none}
 .play{flex:1;min-height:0;padding:12px max(4vw,16px) calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;touch-action:none}
-.play .mode{margin:0}
-.play .pad{width:min(100%,calc(100dvh - 150px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),680px);padding:10px;gap:10px;background:transparent;touch-action:none}
+.play .mode{display:none}
+.play .pad{width:min(100%,calc(100dvh - 110px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),680px);padding:10px;gap:10px;background:transparent;touch-action:none}
 .play .pad div{font-size:clamp(12px,2.6vw,17px)}
 .wizbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;color:#fff;text-align:center}
 .wizbar .wb{display:flex;gap:8px}
@@ -138,17 +135,12 @@ body[data-view=play] :is(header,main,.lower,#vSet),body[data-view=settings] :is(
 @media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr)}.bar .lab{text-align:left}.bar .cap{grid-column:1}.wk{grid-template-columns:minmax(0,1fr)}}
 /* гитара (отдельная страница guitar/ во фрейме) */
 body[data-view=guitar]{position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column}
-body[data-view=guitar] .tabs{position:static;flex:none}
-body[data-view=guitar] .tabs a.on{background:#0e6b58}
-body[data-view=guitar]>:not(.tabs,#vGtr,script){display:none!important}
-#vGtr{display:none;flex:1;min-height:0}
-body[data-view=guitar] #vGtr{display:block}
+body[data-view=guitar] .topbar{position:static;flex:none}
+body[data-view=guitar]>:not(.topbar,#vGtr,script){display:none!important}
+body[data-view=guitar] #vGtr{flex:1;min-height:0}
 #vGtr iframe{border:0;width:100%;height:100%;display:block;background:#f7f8f5}
-@media(max-width:420px){.tabs{gap:3px;padding-left:6px;padding-right:6px}.tabs a{font-size:14px;letter-spacing:-.2px}}
 /* ханг-курс */
 #vHang{--red:#0f766e;--red2:light-dark(#0b5e57,#3cc4b4)}
-body[data-view=hang] .tabs a.on{background:#0f766e}
-body:not([data-view=hang]) #vHang,body[data-view=hang]>:is(header,main,.lower,#vPlay,#vSet){display:none}
 .hgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
 @media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}}
 .chips{display:grid;gap:6px;margin:12px 0 4px}
@@ -169,24 +161,109 @@ body:not([data-view=hang]) #vHang,body[data-view=hang]>:is(header,main,.lower,#v
 .pad div.hint{outline:4px solid #ffd54a;outline-offset:-4px}
 .src{margin:12px 0 0}
 .hmsg{min-height:1.5em;margin:8px 0 0;font-weight:600}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Музыка каждый день: оболочка ===== */
+[hidden]{display:none!important}
+.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button .ic{width:22px;height:22px}
+#vHome,#vLearn,#vHang,#vPlay,#vSet,#vMenu,#vGtr{display:none}
+body[data-view=home] #vHome,body[data-view=learn] #vLearn,body[data-view=hang] #vHang,body[data-view=settings] #vSet,body[data-view=menu] #vMenu,body[data-view=guitar] #vGtr{display:block}
+body[data-view=play] #vPlay{display:flex}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;background:#1d1a1f;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 6px) max(3vw,8px) 6px}
+.ib{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:12px;color:#fff;background:transparent;border:0;text-decoration:none;flex:none}
+.ib.on{background:var(--ac)}
+.ib[hidden],.seg[hidden]{display:none}
+.ttl{flex:1;display:flex;align-items:center;gap:10px;font:800 17px/1.1 Unbounded,"Golos Text",system-ui,sans-serif;white-space:nowrap;overflow:hidden;padding-left:4px}
+.ttl span{overflow:hidden;text-overflow:ellipsis}
+.ttl .ic{width:28px;height:28px}
+.ttl .logo{width:34px;height:34px;flex:none}
+.seg{display:flex;gap:2px;flex:none}
+body{--ac:#c8102e}
+body[data-inst=hang]{--ac:#0f766e}
+body[data-inst=guitar]{--ac:#0e6b58}
+body[data-inst=hang] :is(#vSet,#vPlay){--red:#0f766e;--red2:light-dark(#0b5e57,#3cc4b4)}
+body[data-inst=hang] .drumonly{display:none}
+/* главная */
+.home{padding:20px max(4vw,16px) calc(env(safe-area-inset-bottom,0px) + 28px)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:720px;margin:0 auto}
+.tile{position:relative;aspect-ratio:1/1.05;border-radius:22px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;text-decoration:none;background:var(--tc);box-shadow:0 10px 24px -14px var(--tc);overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.tile:active{transform:scale(.97)}
+.tile::after{content:"";position:absolute;right:-30%;top:-30%;width:80%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.1)}
+.tile>.ic{width:58px;height:58px;stroke-width:1.6}
+.tile b{display:block;font:800 clamp(14px,4vw,19px)/1.15 Unbounded,"Golos Text",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px}
+.tile small{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:14px;opacity:.92;margin-top:6px;min-height:1.4em}
+.tile small i{display:inline-flex;align-items:center;gap:4px;font-style:normal;white-space:nowrap}
+.tile small .ic{width:16px;height:16px;stroke-width:2.4}
+.tile.soon{background:var(--cell);color:var(--mut);box-shadow:none;cursor:default}
+.tile.soon:active{transform:none}
+.badge{position:absolute;top:14px;right:14px;z-index:1;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--line);color:var(--ink)}
+/* полоска прогресса инструмента */
+.strip{padding:12px max(4vw,16px)}
+.strip .wrap{display:flex;flex-wrap:nowrap;align-items:center;gap:16px;justify-content:flex-start}
+.chip{display:inline-flex;align-items:center;gap:6px;font:800 20px/1 Unbounded,"Golos Text",system-ui,sans-serif;white-space:nowrap}
+.chip small{font:600 14px "Golos Text",sans-serif;opacity:.85}
+.chip .ic{width:20px;height:20px;stroke-width:2.4}
+.strip .prog{flex:1;margin:0}
+/* переключатели-пилюли */
+.pill{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--cell);cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap;user-select:none;-webkit-user-select:none}
+.pill input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.pill:has(input:checked){background:var(--red);border-color:var(--red);color:#fff}
+.pill:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+button.play1{width:56px;height:56px;min-height:56px;padding:0;border-radius:50%}
+button.play1 .ic{width:26px;height:26px;fill:currentColor;stroke:none}
+.nav button .ic{width:24px;height:24px}
+.song{display:block}
+.song .ic{width:18px;height:18px;vertical-align:-3px;margin-right:4px}
+.song a.lnk{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--cell);vertical-align:middle;margin-left:4px}
+.song a.lnk .ic{margin:0}
+.settings h3{display:flex;align-items:center;gap:8px}
+.settings h3 .ic{width:22px;height:22px;color:var(--red2)}
+.vol label .ic{width:22px;height:22px}
+.hrow{display:grid;grid-template-columns:56px repeat(2,minmax(0,1fr));gap:8px}.hrow button:not(.play1){padding:0 8px;font-size:14px;gap:6px}
+.bpm input[type=range]{min-width:90px}
+.mode.src{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+.mode.src button{padding:0 6px;font-size:14px}
+.about{display:flex;align-items:center;gap:14px}
+.about .logo{width:56px;height:56px;flex:none}
+/* заставка */
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:20px;background:#1d1a1f;color:#fff;text-align:center;transition:opacity .45s}
+#splash .logo{width:132px;height:132px;animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+#splash h1{font-size:26px;line-height:1.15;animation:fade .6s .15s both}
+#splash.out{opacity:0;pointer-events:none}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:430px){body:not([data-inst=""]) .ttl .ic{display:none}.ttl{font-size:16px}body[data-view=home] .ttl{font-size:clamp(14px,4vw,17px);gap:8px}.tile{padding:14px}}
+@media(max-width:360px){.ib{width:40px}.topbar{gap:2px;padding-left:4px;padding-right:4px}.ttl{font-size:15px}.blk{padding:12px;gap:10px;grid-template-columns:40px minmax(0,1fr)}.blk input{width:40px;height:40px}}
+.blk h3{font-family:"Golos Text",system-ui,sans-serif;font-size:17px;line-height:1.25}
+.card h2{font-size:clamp(20px,5.4vw,30px)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
-<body data-view="learn">
-<nav class="tabs" id="tabs"><a href="#learn" data-v="learn">Барабаны</a><a href="#hang" data-v="hang">Ханг</a><a href="#guitar" data-v="guitar">Гитара</a><a href="#play" data-v="play">Игра</a><a href="#settings" data-v="settings">Настройки</a></nav>
-<section id="vGtr"><iframe id="gtrFrame" title="Гитара каждый день" allow="microphone; autoplay" data-src="guitar/index.html"></iframe></section>
-<header class="band">
- <div class="wrap">
-  <div>
-   <h1>Барабаны каждый день</h1>
-   <p><span id="sDays">231 день</span> по 10–15 минут. Разминка, грув или сбивка, шаг к песне. Начинаем на пэде, потом переносим на установку.</p>
-  </div>
-  <div class="stats">
-   <div class="stat"><b id="sStreak">0</b><span>дней подряд</span></div>
-   <div class="stat"><b id="sDone">0</b><span id="sOf">из 231 пройдено</span></div>
-  </div>
+<body data-view="home">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lgLogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a3c"/><stop offset=".5" stop-color="#d81b4a"/><stop offset="1" stop-color="#5b2bd6"/></linearGradient></defs><symbol id="i-logo" viewBox="0 0 512 512"><rect width="512" height="512" rx="116" fill="url(#lgLogo)"/><g fill="#fff"><rect x="190" y="146" width="24" height="200" rx="4"/><rect x="362" y="110" width="24" height="200" rx="4"/><path d="M190 146 386 106v52L190 198z"/><ellipse cx="160" cy="344" rx="52" ry="40" transform="rotate(-20 160 344)"/><ellipse cx="332" cy="308" rx="52" ry="40" transform="rotate(-20 332 308)"/></g><g fill="#fff"><circle cx="136" cy="428" r="13"/><circle cx="176" cy="428" r="13"/><circle cx="216" cy="428" r="13"/><circle cx="256" cy="428" r="13"/><circle cx="296" cy="428" r="13"/><circle cx="336" cy="428" r="13" opacity=".5"/><circle cx="376" cy="428" r="13" opacity=".5"/></g></symbol><symbol id="i-drum" viewBox="0 0 24 24"><ellipse cx="12" cy="11" rx="9" ry="3.5"/><path d="M3 11v6c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5v-6"/><path d="M7 14.2v5.3M12 14.5v6M17 14.2v5.3"/><path d="M4 2.5l7 7M20 2.5l-7 7"/></symbol><symbol id="i-hang" viewBox="0 0 24 24"><path d="M2 13c0-3.3 4.5-6 10-6s10 2.7 10 6-4.5 6-10 6S2 16.3 2 13z"/><ellipse cx="12" cy="12" rx="3.2" ry="1.8"/><circle cx="5.8" cy="13" r=".9"/><circle cx="18.2" cy="13" r=".9"/><circle cx="8.4" cy="16.2" r=".9"/><circle cx="15.6" cy="16.2" r=".9"/><circle cx="8.4" cy="9.6" r=".9"/><circle cx="15.6" cy="9.6" r=".9"/></symbol><symbol id="i-guitar" viewBox="0 0 24 24"><path d="M11.5 9.6c-1.4-1.4-3.6-1.3-4.6.3-.5.8-.6 1.6-1.6 2.1-2.3 1.1-2.7 3.9-.8 5.8l1.7 1.7c1.9 1.9 4.7 1.5 5.8-.8.5-1 1.3-1.1 2.1-1.6 1.6-1 1.7-3.2.3-4.6z"/><circle cx="9.3" cy="14.7" r="1.4"/><path d="M12.6 11.4 19 5M17.5 3.5l3 3"/></symbol><symbol id="i-keys" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M7 13v6M12 13v6M17 13v6"/><path d="M5.5 5v8h3V5M15.5 5v8h3V5" fill="currentColor"/></symbol><symbol id="i-burger" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol><symbol id="i-today" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="12" cy="15" r="2" fill="currentColor"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2zM22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pad" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></symbol><symbol id="i-metro" viewBox="0 0 24 24"><path d="M9 3h6l4.5 18h-15z"/><path d="M6 15h12M12 15l5.5-9"/></symbol><symbol id="i-nodrum" viewBox="0 0 24 24"><ellipse cx="12" cy="11" rx="9" ry="3.5"/><path d="M3 11v6c0 1.9 4 3.5 9 3.5s9-1.6 9-3.5v-6"/><path d="M3 3l18 18"/></symbol><symbol id="i-bt" viewBox="0 0 24 24"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></symbol><symbol id="i-usb" viewBox="0 0 24 24"><path d="M12 2v14M8 6l4-4 4 4M6 12v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2.5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-wand" viewBox="0 0 24 24"><path d="M3 21 14 10M15 4V2M15 16v-2M8 9H6M22 9h-2M19.5 4.5 18 6M19.5 13.5 18 12M10.5 4.5 12 6"/></symbol><symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4.1 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.3.4 1.4 1.5 2.5 2.5 3.3z"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></symbol><symbol id="i-ear" viewBox="0 0 24 24"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></symbol><symbol id="i-again" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></symbol><symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 4l10 8-10 8zM19 5v14"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol></svg>
+<div id="splash" aria-hidden="true"><svg class="logo"><use href="#i-logo"/></svg><h1>Музыка<br>каждый день</h1></div>
+<nav class="topbar" id="topbar">
+ <a class="ib" id="tBack" href="#home" aria-label="На главную" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></a>
+ <div class="ttl" id="tTtl"></div>
+ <div class="seg" id="tSeg" hidden></div>
+ <a class="ib" id="tMenu" href="#menu" aria-label="Настройки"><svg class="ic" aria-hidden="true"><use href="#i-burger"/></svg></a>
+</nav>
+<section id="vHome" class="home" aria-label="Инструменты">
+ <div class="tiles">
+  <a class="tile" href="#learn" style="--tc:#c8102e"><svg class="ic" aria-hidden="true"><use href="#i-drum"/></svg><div><b>Барабаны</b><small id="tlDrum"></small></div></a>
+  <a class="tile" href="#hang" style="--tc:#0f766e"><svg class="ic" aria-hidden="true"><use href="#i-hang"/></svg><div><b>Ханг</b><small id="tlHang"></small></div></a>
+  <a class="tile" href="#guitar" style="--tc:#c2611f"><svg class="ic" aria-hidden="true"><use href="#i-guitar"/></svg><div><b>Гитара</b><small id="tlGtr"></small></div></a>
+  <div class="tile soon" aria-disabled="true" style="--tc:#4338ca"><span class="badge">скоро</span><svg class="ic" aria-hidden="true"><use href="#i-keys"/></svg><div><b>Клавишные</b><small>M-Vave mini</small></div></div>
  </div>
- <div class="wrap"><div class="prog"><i id="sBar" style="width:0"></i></div></div>
+</section>
+<section id="vGtr"><iframe id="gtrFrame" title="Гитара каждый день" allow="microphone; autoplay" data-src="guitar/index.html"></iframe></section>
+<section id="vLearn" aria-label="Барабаны">
+<header class="strip">
+ <div class="wrap">
+  <span class="chip" title="Дней подряд"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg><b id="sStreak">0</b></span>
+  <span class="chip" title="Пройдено дней"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><b id="sDone">0</b><small id="sOf">/231</small></span>
+  <div class="prog"><i id="sBar" style="width:0"></i></div>
+ </div>
 </header>
 
 <main class="band">
@@ -199,9 +276,9 @@ body:not([data-view=hang]) #vHang,body[data-view=hang]>:is(header,main,.lower,#v
    <div class="note" id="dNote" hidden></div>
    <p class="song" id="dSong"></p>
    <div class="nav">
-    <button id="bPrev" type="button" aria-label="Предыдущий день">← Назад</button>
-    <button id="bToday" type="button" aria-label="К текущему дню">Сегодня</button>
-    <button id="bNext" type="button" aria-label="Следующий день">Вперёд →</button>
+    <button id="bPrev" type="button" aria-label="Предыдущий день"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <button id="bToday" type="button" aria-label="К текущему дню"><svg class="ic" aria-hidden="true"><use href="#i-today"/></svg></button>
+    <button id="bNext" type="button" aria-label="Следующий день"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
    </div>
   </section>
 
@@ -209,16 +286,16 @@ body:not([data-view=hang]) #vHang,body[data-view=hang]>:is(header,main,.lower,#v
    <p class="kick" id="pKick">Плеер</p>
    <h2 id="pTitle">Грув</h2>
    <div class="ctl">
-    <button class="pri" id="bPlay" type="button">▶ Играть</button>
-    <div class="bpm"><button id="bMinus" type="button" aria-label="Медленнее">−5</button><input id="iBpm" type="range" min="40" max="160" step="1" value="70" aria-label="Темп"><button id="bPlus" type="button" aria-label="Быстрее">+5</button><output id="oBpm">70</output></div>
+    <button class="pri play1" id="bPlay" type="button" aria-label="Играть"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></button>
+    <label class="pill" title="Метроном"><input type="checkbox" id="cClick" checked aria-label="Метроном"><svg class="ic" aria-hidden="true"><use href="#i-metro"/></svg></label>
+    <label class="pill" title="Отсчёт перед началом"><input type="checkbox" id="cCount" checked aria-label="Отсчёт 4 удара">1·2·3·4</label>
+    <label class="pill" title="Только метроном, без барабанов"><input type="checkbox" id="cMute" aria-label="Только метроном"><svg class="ic" aria-hidden="true"><use href="#i-nodrum"/></svg></label>
    </div>
    <div class="ctl">
-    <label class="tg"><input type="checkbox" id="cClick" checked> Метроном</label>
-    <label class="tg"><input type="checkbox" id="cCount" checked> Отсчёт 4 удара</label>
-    <label class="tg"><input type="checkbox" id="cMute"> Только метроном</label>
+    <div class="bpm"><button id="bMinus" type="button" aria-label="Медленнее">−5</button><input id="iBpm" type="range" min="40" max="160" step="1" value="70" aria-label="Темп"><button id="bPlus" type="button" aria-label="Быстрее">+5</button><output id="oBpm">70</output></div>
    </div>
    <div class="bars" id="pBars"></div>
-   <p class="legend">Каждая клетка это шестнадцатая. Счёт: <b>1 и 2 и 3 и 4 и</b> приходится на первую, третью, пятую клетку и так далее. Включи «Только метроном», когда бит уже в руках, и играй только по клику.</p>
+   <p class="legend">Клетка — шестнадцатая, счёт <b>1 и 2 и 3 и 4 и</b> идёт по нечётным клеткам. Кнопки: метроном, отсчёт перед стартом и «без барабанов», когда бит уже в руках и хочется играть только под клик.</p>
   </section>
  </div>
 </main>
@@ -231,20 +308,15 @@ body:not([data-view=hang]) #vHang,body[data-view=hang]>:is(header,main,.lower,#v
   </div>
  </div>
 </section>
+</section>
 
 <section id="vHang" aria-label="Ханг">
- <header class="band">
+ <header class="strip">
   <div class="wrap">
-   <div>
-    <h1>Ханг каждый день</h1>
-    <p><span id="hDays">70 дней</span> по 10–15 минут. Учимся слышать «дом», держать пульс, строить фразы и играть мелодии по нотам и на слух. Играть можно на пэде или пальцем по схеме.</p>
-   </div>
-   <div class="stats">
-    <div class="stat"><b id="hStreak">0</b><span>дней подряд</span></div>
-    <div class="stat"><b id="hDone">0</b><span id="hOf">из 70 пройдено</span></div>
-   </div>
+   <span class="chip" title="Дней подряд"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg><b id="hStreak">0</b></span>
+   <span class="chip" title="Пройдено дней"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><b id="hDone">0</b><small id="hOf">/70</small></span>
+   <div class="prog"><i id="hBar" style="width:0"></i></div>
   </div>
-  <div class="wrap"><div class="prog"><i id="hBar" style="width:0"></i></div></div>
  </header>
  <div class="band">
   <div class="wrap hgrid">
@@ -256,32 +328,32 @@ body:not([data-view=hang]) #vHang,body[data-view=hang]>:is(header,main,.lower,#v
     <div class="note" id="hNote" hidden></div>
     <p class="song" id="hSong"></p>
     <div class="nav">
-     <button id="hPrev" type="button" aria-label="Предыдущий день">← Назад</button>
-     <button id="hTodayB" type="button" aria-label="К текущему дню">Сегодня</button>
-     <button id="hNext" type="button" aria-label="Следующий день">Вперёд →</button>
+     <button id="hPrev" type="button" aria-label="Предыдущий день"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+     <button id="hTodayB" type="button" aria-label="К текущему дню"><svg class="ic" aria-hidden="true"><use href="#i-today"/></svg></button>
+     <button id="hNext" type="button" aria-label="Следующий день"><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
    </section>
    <section class="card player">
     <p class="kick">Плеер мелодий</p>
     <h2 id="hmTitle">Мелодия</h2>
     <div class="mode src" id="hSrc" role="group" aria-label="Что играть"><button type="button" data-s="ex">Упражнение</button><button type="button" data-s="song">Песня</button><button type="button" data-s="ost">Подложка</button></div>
-    <div class="ctl">
-     <button class="pri" id="hListen" type="button">▶ Слушать</button>
-     <button id="hFollow" type="button">По подсказке</button>
-     <button id="hEar" type="button">На слух</button>
-     <button id="hAgain" type="button" hidden>Ещё раз фразу</button>
+    <div class="ctl hrow">
+     <button class="pri play1" id="hListen" type="button" aria-label="Слушать"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></button>
+     <button id="hFollow" type="button" aria-label="По подсказке"><svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg>Подсказка</button>
+     <button id="hEar" type="button" aria-label="На слух"><svg class="ic" aria-hidden="true"><use href="#i-ear"/></svg>На слух</button>
     </div>
     <div class="ctl">
      <div class="bpm"><button id="hMinus" type="button" aria-label="Медленнее">−5</button><input id="hBpm" type="range" min="40" max="160" step="1" value="70" aria-label="Темп"><button id="hPlus" type="button" aria-label="Быстрее">+5</button><output id="hBpmO">70</output></div>
     </div>
     <div class="ctl">
-     <label class="tg"><input type="checkbox" id="hClick"> Метроном</label>
-     <label class="tg"><input type="checkbox" id="hLoop"> По кругу</label>
+     <label class="pill" title="Метроном"><input type="checkbox" id="hClick" aria-label="Метроном"><svg class="ic" aria-hidden="true"><use href="#i-metro"/></svg></label>
+     <label class="pill" title="По кругу"><input type="checkbox" id="hLoop" aria-label="По кругу"><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg></label>
+     <button id="hAgain" type="button" aria-label="Ещё раз фразу" hidden><svg class="ic" aria-hidden="true"><use href="#i-again"/></svg></button>
     </div>
     <p class="hmsg" id="hMsg" aria-live="polite"></p>
     <div class="chips" id="hChips"></div>
     <div class="pad hang hmini" id="hPad"></div>
-    <p class="legend">Номера растут снизу вверх и слева направо, как на пэде: Д — динг (ре), чем больше номер, тем выше звук. Золотые — ре, «дом». Ширина клетки — длина ноты. «По подсказке»: мигает следующая нота, играешь в своём темпе. «На слух»: фраза звучит, ты повторяешь.</p>
+    <p class="legend">Номера растут снизу вверх и слева направо, как на пэде: Д — динг (ре), чем больше номер, тем выше звук. Золотые — ре, «дом». Ширина клетки — длина ноты. Подсказка: мигает следующая нота, играешь в своём темпе. На слух: фраза звучит, ты повторяешь.</p>
    </section>
   </div>
  </div>
@@ -295,44 +367,57 @@ body:not([data-view=hang]) #vHang,body[data-view=hang]>:is(header,main,.lower,#v
 
 <section id="vPlay" class="play" aria-label="Игра">
  <div class="mode" role="group" aria-label="Звук пэда"><button type="button" id="mDrum" class="on">Барабаны</button><button type="button" id="mHang">Ханг</button></div>
- <div class="wizbar" id="wizBar" hidden><span id="wizTxt"></span><span class="wb"><button type="button" id="bWizSkip">Пропустить</button><button type="button" id="bWizStop">Готово</button></span></div>
+ <div class="wizbar" id="wizBar" hidden><span id="wizTxt"></span><span class="wb"><button type="button" id="bWizSkip" aria-label="Пропустить"><svg class="ic" aria-hidden="true"><use href="#i-skip"/></svg></button><button type="button" id="bWizStop" aria-label="Готово"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></button></span></div>
  <div class="pad" id="pad"></div>
 </section>
 
-<section id="vSet" class="band settings" aria-label="Настройки">
+<section id="vSet" class="band settings" aria-label="Настройки инструмента">
  <div class="wrap sgrid">
   <div class="card midi">
-   <h3>Подключение пэда</h3>
-   <p class="st" id="mStat">Подключи M-Vave по USB (или Bluetooth MIDI) и нажми кнопку. Тогда пэд будет звучать прямо здесь, без других приложений.</p>
-   <div class="row"><button class="pri" id="bMidi" type="button">Подключить пэд</button></div>
-   <h3>Раскладка</h3>
-   <p class="foot" style="margin:0">Если пэды звучат не на своих местах (например, по Bluetooth), нажми кнопку и по очереди ударь по каждому подсвеченному пэду. Это нужно сделать один раз.</p>
-   <div class="row"><button type="button" id="bWiz">Настроить пэды по порядку</button></div>
+   <h3><svg class="ic" aria-hidden="true"><use href="#i-bt"/></svg>Подключение пэда</h3>
+   <p class="st" id="mStat">Подключи M-Vave по USB или Bluetooth MIDI и нажми кнопку. Пэд зазвучит прямо здесь.</p>
+   <div class="row"><button class="pri" id="bMidi" type="button"><svg class="ic" aria-hidden="true"><use href="#i-usb"/></svg>Подключить</button></div>
+   <h3><svg class="ic" aria-hidden="true"><use href="#i-pad"/></svg>Раскладка</h3>
+   <p class="foot" style="margin:0">Если пэды звучат не на своих местах (например, по Bluetooth), нажми кнопку и по очереди ударь по каждому подсвеченному пэду. Это нужно один раз.</p>
+   <div class="row"><button type="button" id="bWiz"><svg class="ic" aria-hidden="true"><use href="#i-wand"/></svg>Настроить пэды</button></div>
   </div>
-  <div class="card midi">
-   <h3>Громкость</h3>
-   <div class="ctl vol">
-    <label class="tg" for="vDrum">Барабаны и ханг</label><input type="range" id="vDrum" min="0" max="100" value="85">
-    <label class="tg" for="vClick">Метроном</label><input type="range" id="vClick" min="0" max="100" value="35">
-   </div>
-   <h3>Звук на отдельный пэд</h3>
-   <p class="foot" id="learnFoot" style="margin:0">Чтобы назначить звук: нажми название ниже, потом ударь по нужному пэду. Работает в Chrome, Edge и на Android. Safari и iPhone MIDI в браузере не поддерживают, там подключай пэд к GarageBand.</p>
+  <div class="card midi drumonly">
+   <h3><svg class="ic" aria-hidden="true"><use href="#i-drum"/></svg>Звук на отдельный пэд</h3>
+   <p class="foot" id="learnFoot" style="margin:0">Нажми название ниже, потом ударь по нужному пэду. Работает в Chrome, Edge и на Android. Safari на iPhone MIDI в браузере не поддерживает.</p>
    <div class="learn" id="learn"></div>
   </div>
+  <div class="card midi drumonly">
+   <h3><svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg>Как держать руки</h3>
+   <p class="hands">Правый указательный играет закрытый хэт (Closed Hat), левый средний малый (Snare Hit), левый указательный бочку (Kick 1) прямо под ним. Тарелки и томы правой рукой сверху. Хлопка на пэде нет, вместо него бей Snare Rim. На установке так же: правая рука хэт, левая малый, правая нога бочка.</p>
+  </div>
+ </div>
+</section>
+
+<section id="vMenu" class="band settings" aria-label="Настройки">
+ <div class="wrap sgrid">
   <div class="card midi">
-   <h3>Как держать руки</h3>
-   <p class="hands"><b>Руки на пэде:</b> правый указательный играет закрытый хэт (Closed Hat), левый средний малый (Snare Hit), левый указательный бочку (Kick 1) прямо под ним. Тарелки и томы правой рукой сверху. Хлопка на пэде нет, вместо него бей Snare Rim. На установке потом так же: правая рука хэт, левая малый, правая нога бочка.</p>
+   <h3><svg class="ic" aria-hidden="true"><use href="#i-vol"/></svg>Громкость</h3>
+   <div class="ctl vol">
+    <label class="tg" for="vDrum" title="Инструменты" aria-label="Инструменты"><svg class="ic" aria-hidden="true"><use href="#i-drum"/></svg></label><input type="range" id="vDrum" min="0" max="100" value="85">
+   </div>
+   <div class="ctl vol">
+    <label class="tg" for="vClick" title="Метроном" aria-label="Метроном"><svg class="ic" aria-hidden="true"><use href="#i-metro"/></svg></label><input type="range" id="vClick" min="0" max="100" value="35">
+   </div>
   </div>
   <div class="card midi" id="remCard" hidden>
-   <h3>Напоминание</h3>
-   <label class="tg"><input type="checkbox" id="rOn"> Напоминать каждый день «Может, потренируемся?»</label>
-   <div class="row"><label class="tg" for="rTime">Время</label><input type="time" id="rTime" value="19:00"></div>
+   <h3><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Напоминание</h3>
+   <label class="tg"><input type="checkbox" id="rOn"> Каждый день «Может, потренируемся?»</label>
+   <div class="row"><label class="tg" for="rTime" aria-label="Время"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></label><input type="time" id="rTime" value="19:00"></div>
    <p class="foot" id="rNote" style="margin:0">Если в этот день занятие уже отмечено, напоминание не придёт.</p>
   </div>
   <div class="card midi">
-   <h3>Прогресс</h3>
-   <p class="foot" id="saveNote">Прогресс хранится в этом браузере на этом устройстве. Чтобы перенести его на другое устройство, скачай копию и загрузи её там.</p>
-   <div class="bk"><button id="bExp" type="button">Скачать копию прогресса</button><button id="bImp" type="button">Загрузить копию</button><input type="file" id="fImp" accept="application/json,.json" hidden></div>
+   <h3><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>Прогресс</h3>
+   <p class="foot" id="saveNote">Прогресс хранится на этом устройстве. Чтобы перенести его, скачай копию и загрузи её на другом.</p>
+   <div class="bk"><button id="bExp" type="button"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Скачать</button><button id="bImp" type="button"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg>Загрузить</button><input type="file" id="fImp" accept="application/json,.json" hidden></div>
+  </div>
+  <div class="card midi about">
+   <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
+   <div><h3>Музыка каждый день</h3><p class="foot" style="margin:4px 0 0">Барабаны, ханг и гитара по 10–15 минут. Клавишные скоро.</p></div>
   </div>
  </div>
 </section>
@@ -424,8 +509,8 @@ function dayOf(i){
  const warm=(m)=>["Разминка",m,w.w+" На пэде: П — правый указательный по Snare Hit, Л — левый указательный по соседнему Snare Rim. Удары обеих рук должны звучать одинаково громко."];
  let t,lead,bl,seq,bpm;
  if(i===0){t="Знакомство с пэдом";lead="Сегодня просто настраиваемся и слушаем первый ритм.";
-  bl=[["Подключи пэд",4,"Во вкладке «Настройки» подключи пэд кабелем или по Bluetooth. Если звуки не на своих местах, там же нажми «Настроить пэды по порядку». Потом во вкладке «Игра» нажми каждый из 16 пэдов и послушай звуки."],
-      ["Найди звуки",5,"Во вкладке «Игра» по схеме найди бочку (Kick 1), малый (Snare Hit) и закрытый хэт (Closed Hat). Поставь на них пальцы, как там написано. Потом найди тарелки и томы."],
+  bl=[["Подключи пэд",4,"В настройках барабанов (значок с ползунками вверху) подключи пэд кабелем или по Bluetooth. Если звуки не на своих местах, там же нажми «Настроить пэды». Потом на экране пэда (значок с четырьмя квадратами) нажми каждый из 16 пэдов и послушай звуки."],
+      ["Найди звуки",5,"На экране пэда по схеме найди бочку (Kick 1), малый (Snare Hit) и закрытый хэт (Closed Hat). Поставь на них пальцы, как там написано. Потом найди тарелки и томы."],
       ["Первый ритм",4,"Нажми «Играть» и подыгрывай: бочка на «раз» и «два», хлопок на «три». Пять раз по кругу."]];
   seq=[g];bpm=w.b0;}
  else if(d===0){t="Новый грув: "+g.n;lead="Учим бит недели медленно, по частям.";
@@ -471,28 +556,28 @@ function streak(){
  return n;
 }
 function renderStats(){
- $("sOf").textContent="из "+N+" пройдено";$("sDays").textContent=N+" "+(N%10===1&&N%100!==11?"день":N%10>=2&&N%10<=4&&(N%100<10||N%100>=20)?"дня":"дней");
+ $("sOf").textContent="/"+N;
  let done=0;for(let i=0;i<N;i++)if(isDone(i))done++;
  $("sDone").textContent=done;$("sStreak").textContent=streak();$("sBar").style.width=(done/N*100)+"%";
 }
 function renderDay(){
  const D=dayOf(view),r=S[view]||{b:[]};
- $("dKick").textContent="День "+(view+1)+" из "+N+" · неделя "+(D.wi+1)+": "+D.w.t;
+ $("dKick").textContent="День "+(view+1)+" · "+D.w.t;
  $("dTitle").textContent=D.t;$("dLead").textContent=D.lead;
  const mins=D.bl.reduce((a,b)=>a+b[1],0);
- $("dBlocks").innerHTML=D.bl.map((b,k)=>`<li class="blk${r.b[k]?" done":""}"><input type="checkbox" id="blk${k}" data-k="${k}" ${r.b[k]?"checked":""} aria-label="${esc(b[0])}"><div><h3><label for="blk${k}">${esc(b[0])}</label><small>${b[1]} мин</small></h3><p>${esc(b[2])}</p></div></li>`).join("");
+ $("dBlocks").innerHTML=D.bl.map((b,k)=>`<li class="blk${r.b[k]?" done":""}"><input type="checkbox" id="blk${k}" data-k="${k}" ${r.b[k]?"checked":""} aria-label="${esc(b[0])}"><div><h3><label for="blk${k}">${esc(b[0])}</label><small>${IC("clock")}${b[1]} мин</small></h3><p>${esc(b[2])}</p></div></li>`).join("");
  const note=$("dNote"),todayDone=Object.entries(S).some(([k,v])=>v&&v.date===today()&&isDone(+k));
  if(isDone(view)){note.hidden=false;note.className="note ok";note.textContent=(view===N-1?"Курс пройден целиком. Можно возвращаться к любой неделе и поднимать темп.":"День закрыт. "+(todayDone?"На сегодня этого достаточно, завтра следующий.":"")).trim()}
  else if(todayDone&&view===curIdx()){note.hidden=false;note.className="note";note.textContent="Сегодняшний день уже закрыт. Можно сделать и этот, но лучше по чуть-чуть каждый день."}
  else note.hidden=true;
  const q=encodeURIComponent(D.w.s.a+" "+D.w.s.n);
- $("dSong").innerHTML=`Песня недели: <b>${esc(D.w.s.a)} — «${esc(D.w.s.n)}»</b>. ${esc(D.w.s.x)} <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Послушать</a>`;
+ $("dSong").innerHTML=`${IC("music")}<b>${esc(D.w.s.a)} — «${esc(D.w.s.n)}»</b>. ${esc(D.w.s.x)} <a class="lnk" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener" aria-label="Послушать">${IC("headphones")}</a>`;
  $("bPrev").disabled=view===0;$("bNext").disabled=view===N-1;
  loadPlayer(D);
 }
 function renderWeeks(){
  const c=curIdx();
- $("weeks").innerHTML=W.map((w,wi)=>`<div class="wk"><h3>Неделя ${wi+1}. ${esc(w.t)} <span>· ${esc(w.s.a)} — ${esc(w.s.n)}</span></h3><div class="dots">${[0,1,2,3,4,5,6].map(d=>{const i=wi*7+d,r=S[i],p=r&&r.b&&r.b.some(Boolean);return `<button type="button" data-i="${i}" class="${isDone(i)?"d":p?"p":""}${i===view?" cur":""}" aria-label="День ${i+1}">${i+1}</button>`}).join("")}</div></div>`).join("");
+ $("weeks").innerHTML=W.map((w,wi)=>`<div class="wk"><h3><b>${wi+1}. ${esc(w.t)}</b><span>${esc(w.s.a)} — ${esc(w.s.n)}</span></h3><div class="dots">${[0,1,2,3,4,5,6].map(d=>{const i=wi*7+d,r=S[i],p=r&&r.b&&r.b.some(Boolean);return `<button type="button" data-i="${i}" class="${isDone(i)?"d":p?"p":""}${i===view?" cur":""}" aria-label="День ${i+1}">${i+1}</button>`}).join("")}</div></div>`).join("");
 }
 function renderAll(){renderStats();renderDay();renderWeeks()}
 
@@ -569,7 +654,7 @@ function loadPlayer(D){
  stop();
  seq=D.seq.map((p,k,a)=>{const c=Object.assign({},p);if(a.length>1&&k===0&&a[a.length-1]!==p){c.cr=("x"+(c.cr||"................").slice(1))}return c});
  const title=D.seq.length===1?D.seq[0].n:D.seq.length===2?D.seq[0].n+" + сбивка":"Связка: "+D.seq[0].n+" ×3 + сбивка";
- $("pTitle").textContent=title;$("pKick").textContent="Плеер · учебный темп "+D.bpm;
+ $("pTitle").textContent=title;$("pKick").textContent="Учебный темп "+D.bpm;
  setBpm(D.bpm);
  const cnt=`<div class="bar"><span></span><div class="cnt">${["1","","и","","2","","и","","3","","и","","4","","и",""].map(x=>`<span>${x}</span>`).join("")}</div></div>`;
  $("pBars").innerHTML=cnt+seq.map((p,bi)=>{
@@ -604,9 +689,9 @@ function start(){
  try{ctx();if(ac.state==="suspended")ac.resume()}catch(e){return}
  playing=true;pos=0;queue=[];cin=$("cCount").checked?4:0;nextT=ac.currentTime+0.06;
  schedule();timer=setInterval(schedule,25);raf=requestAnimationFrame(draw);
- $("bPlay").textContent="■ Стоп";
+ $("bPlay").innerHTML=IC("stop");$("bPlay").setAttribute("aria-label","Стоп");
 }
-function stop(){playing=false;clearInterval(timer);cancelAnimationFrame(raf);lastEl.forEach(e=>e.classList.remove("now"));lastEl=[];$("bPlay").textContent="▶ Играть"}
+function stop(){playing=false;clearInterval(timer);cancelAnimationFrame(raf);lastEl.forEach(e=>e.classList.remove("now"));lastEl=[];$("bPlay").innerHTML=IC("play");$("bPlay").setAttribute("aria-label","Играть")}
 $("bPlay").addEventListener("click",()=>playing?stop():start());
 $("iBpm").addEventListener("input",e=>setBpm(+e.target.value));
 $("bMinus").addEventListener("click",()=>setBpm(bpm-5));
@@ -632,15 +717,39 @@ $("dBlocks").addEventListener("change",e=>{
 });
 
 renderAll();
+function IC(n){return `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`}
+// Экраны: главная, меню (бургер) и по три экрана у барабанов и ханга: уроки, пэд, настройки.
+const VIEWS={home:["home",""],menu:["menu",""],learn:["learn","drum"],play:["play","drum"],settings:["settings","drum"],
+ hang:["hang","hang"],hplay:["play","hang"],hset:["settings","hang"],guitar:["guitar","guitar"]};
+const INST={"":["Музыка каждый день","logo"],drum:["Барабаны","drum"],hang:["Ханг","hang"],guitar:["Гитара","guitar"]};
+const SEGS={drum:[["learn","book","Уроки"],["play","pad","Пэд"],["settings","sliders","Настройки и подключение"]],
+ hang:[["hang","book","Уроки"],["hplay","pad","Пэд"],["hset","sliders","Настройки и подключение"]]};
+function topbar(v,inst){
+ const [t,i]=v==="menu"?["Настройки","sliders"]:INST[inst];
+ $("tTtl").innerHTML=(i==="logo"?'<svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>':IC(i))+"<span>"+t+"</span>";
+ $("tBack").hidden=v==="home";$("tMenu").hidden=v!=="home";
+ const sg=SEGS[inst];$("tSeg").hidden=!sg;
+ $("tSeg").innerHTML=sg?sg.map(([h,ic,l])=>`<a class="ib${h===v?" on":""}" href="#${h}" aria-label="${l}" title="${l}"${h===v?' aria-current="page"':""}>${IC(ic)}</a>`).join(""):"";
+}
+function renderHome(){
+ const st=(d,s)=>`<i>${IC("today")}${d}</i>`+(s?`<i>${IC("flame")}${s}</i>`:"");
+ try{$("tlDrum").innerHTML=st(curIdx()+1+"/"+N,streak())}catch(e){}
+ try{$("tlHang").innerHTML=st(hCur()+1+"/"+HN_DAYS,hStreak())}catch(e){}
+ try{const g=JSON.parse(localStorage.getItem("gtr-progress-v1")||"{}"),act=g.act||{};let n=0;const d=new Date();if(!act[today()])d.setDate(d.getDate()-1);
+  for(;;){const k=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());if(act[k]){n++;d.setDate(d.getDate()-1)}else break}
+  $("tlGtr").innerHTML=st((g.cur!=null?g.cur+1:1)+"/56",n)}catch(e){}
+}
 function route(){
- const v=(location.hash||"").slice(1),view=["play","settings","hang","guitar"].includes(v)?v:"learn";
- if(view==="guitar"&&window.ReactNativeWebView){window.ReactNativeWebView.postMessage(JSON.stringify({type:"guitar"}));location.replace("#"+(window.gtrPrev||"learn"));return}
- window.gtrPrev=view;
+ const v0=(location.hash||"").slice(1),v=VIEWS[v0]?v0:"home",[view,inst]=VIEWS[v];
+ if(view==="guitar"&&window.ReactNativeWebView){window.ReactNativeWebView.postMessage(JSON.stringify({type:"guitar"}));location.replace("#"+(window.gtrPrev||"home"));return}
+ window.gtrPrev=v;
  if(view==="guitar")gtrOpen();else gtrStop();
  if(view!=="hang")try{hStop()}catch(e){}
  if(view!=="learn"&&playing)stop();
- document.body.dataset.view=view;
- document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===view));
+ if((inst==="drum"||inst==="hang")&&MODE!==inst){MODE=inst;try{localStorage.setItem(SK,MODE)}catch(e){}renderPad()}
+ document.body.dataset.view=view;document.body.dataset.inst=inst;
+ topbar(v,inst);
+ if(view==="home")renderHome();
  if(view!=="play"&&wiz>=0)wizEnd(Object.keys(wizNew).length>0);
  window.scrollTo(0,0);
 }
@@ -684,14 +793,14 @@ function wizShow(){
  const on=wiz>=0;$("wizBar").hidden=!on;
  if(!on)return;
  const el=document.querySelector(`#pad div[data-i="${wiz}"]`);if(el)el.classList.add("wiz");
- $("wizTxt").textContent="Ударь по пэду «"+PAD[wiz][1]+"» ("+(wiz+1)+" из 16).";
+ $("wizTxt").textContent=(MODE==="hang"?"Ударь по подсвеченному пэду":"Ударь по пэду «"+PAD[wiz][1]+"»")+" · "+(wiz+1)+"/16";
 }
 function wizEnd(save){
  if(save){const used=new Set(Object.values(wizNew));for(const n of Object.keys(POS))if(used.has(POS[n]))delete POS[n];Object.assign(POS,wizNew);try{localStorage.setItem(PK,JSON.stringify(POS))}catch(e){}$("mStat").textContent="Пэды настроены. Стучи!"}
  wiz=-1;wizShow();
 }
 function wizNext(){wiz++;if(wiz>=16)wizEnd(true);else wizShow()}
-$("bWiz").addEventListener("click",()=>{wizNew={};wiz=0;location.hash="#play";wizShow()});
+$("bWiz").addEventListener("click",()=>{wizNew={};wiz=0;location.hash=document.body.dataset.inst==="hang"?"#hplay":"#play";wizShow()});
 $("bWizSkip").addEventListener("click",wizNext);
 $("bWizStop").addEventListener("click",()=>wizEnd(Object.keys(wizNew).length>0));
 const _rp=renderPad;renderPad=function(){_rp();wizShow()};
@@ -708,8 +817,8 @@ function handleNote(note){
  try{ctx();if(ac.state==="suspended")ac.resume();SND[k](ac.currentTime+0.005)}catch(e){}
 }
 window.padNote=(note,vel)=>{if(vel>0){VEL=vel;unlock();handleNote(note)}};
-window.padDevices=names=>{$("mStat").textContent=names.length?"Подключено: "+names.join(", ")+". Стучи!":"Пэд не найден. Подключи M-Vave кабелем USB‑C или нажми «Подключить по Bluetooth»."};
-if(APP){const bt=document.createElement("button");bt.type="button";bt.id="bBt";bt.textContent="Подключить по Bluetooth";bt.addEventListener("click",()=>toApp({type:"midi-bt"}));$("bMidi").after(bt);$("bMidi").textContent="Обновить подключение";$("learnFoot").textContent="Чтобы назначить звук: нажми название ниже, потом ударь по нужному пэду.";toApp({type:"midi-start"})}
+window.padDevices=names=>{$("mStat").textContent=names.length?"Подключено: "+names.join(", ")+". Стучи!":"Пэд не найден. Подключи M-Vave кабелем USB‑C или нажми «Bluetooth»."};
+if(APP){const bt=document.createElement("button");bt.type="button";bt.id="bBt";bt.innerHTML=IC("bt")+"Bluetooth";bt.addEventListener("click",()=>toApp({type:"midi-bt"}));$("bMidi").after(bt);$("bMidi").innerHTML=IC("refresh")+"Обновить";$("learnFoot").textContent="Нажми название ниже, потом ударь по нужному пэду.";toApp({type:"midi-start"})}
 // iPhone: Web Audio по умолчанию молчит в беззвучном режиме. Просим «воспроизведение»
 // и держим тихую дорожку <audio>, которая переключает звук на динамик.
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
@@ -753,7 +862,7 @@ $("bMidi").addEventListener("click",async()=>{
  try{
   const m=await navigator.requestMIDIAccess();
   const hook=()=>{const ins=[...m.inputs.values()];ins.forEach(i=>i.onmidimessage=onMsg);$("mStat").textContent=ins.length?"Подключено: "+ins.map(i=>i.name).join(", ")+". Стучи!":"MIDI доступен, но пэд не найден. Проверь кабель или Bluetooth и нажми ещё раз."};
-  hook();m.onstatechange=hook;$("bMidi").textContent="Обновить подключение";
+  hook();m.onstatechange=hook;$("bMidi").innerHTML=IC("refresh")+"Обновить";
  }catch(e){$("mStat").textContent="Браузер не дал доступ к MIDI. Разреши его в настройках сайта и попробуй ещё раз."}
 });
 renderLearn();
@@ -762,7 +871,7 @@ renderLearn();
 $("bExp").addEventListener("click",()=>{
  if(APP){toApp({type:"export",data:JSON.stringify({v:1,progress:S,hang:HS,midi:MAP})});return}
  const blob=new Blob([JSON.stringify({v:1,progress:S,hang:HS,midi:MAP},null,1)],{type:"application/json"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="barabany-progress-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="muzyka-progress-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 });
 $("bImp").addEventListener("click",()=>$("fImp").click());
 $("fImp").addEventListener("change",async e=>{
@@ -868,7 +977,7 @@ function hDayOf(i){
  const warm=m=>["Разминка",m,"Включи «Упражнение» («"+w.ex.n+"») и сыграй его «По подсказке» два раза, потом один раз под «Слушать»."];
  let t,lead,bl,mel,bpm;
  if(i===0){t="Знакомство с хангом";lead=w.idea;
-  bl=[["Звук и схема",4,"Пройдись по всем нотам на схеме ханга в плеере (пальцем или на пэде) от Д до 15 и обратно. Слушай, как звук поднимается. Пэд подключается во вкладке «Настройки»."],
+  bl=[["Звук и схема",4,"Пройдись по всем нотам на схеме ханга в плеере (пальцем или на пэде) от Д до 15 и обратно. Слушай, как звук поднимается. Пэд подключается в настройках ханга (значок с ползунками вверху)."],
       ["Найди дом",4,"Сыграй любые 3–4 ноты и закончи на Д. Потом то же, но закончи на 5 или 8. Услышь разницу: на ре фраза «закрыта», на других висит в воздухе."],
       ["Лесенка",4,"Включи «Упражнение», нажми «По подсказке» и пройди лесенку три раза. Следующая нота мигает, торопиться не нужно."]];
   mel="ex";bpm=w.ex.bpm;}
@@ -917,25 +1026,25 @@ function hStreak(){
 }
 function hRenderStats(){
  let done=0;for(let i=0;i<HN_DAYS;i++)if(hIsDone(i))done++;
- $("hDays").textContent=HN_DAYS+" дней";$("hOf").textContent="из "+HN_DAYS+" пройдено";
+ $("hOf").textContent="/"+HN_DAYS;
  $("hDone").textContent=done;$("hStreak").textContent=hStreak();$("hBar").style.width=(done/HN_DAYS*100)+"%";
 }
 function hRenderDay(){
  const D=hDayOf(hv),r=HS[hv]||{b:[]};
- $("hKick").textContent="День "+(hv+1)+" из "+HN_DAYS+" · неделя "+(D.wi+1)+": "+D.w.t;
+ $("hKick").textContent="День "+(hv+1)+" · "+D.w.t;
  $("hTitle").textContent=D.t;$("hLead").textContent=D.lead;
- $("hBlocks").innerHTML=D.bl.map((b,k)=>`<li class="blk${r.b[k]?" done":""}"><input type="checkbox" id="hb${k}" data-k="${k}" ${r.b[k]?"checked":""} aria-label="${esc(b[0])}"><div><h3><label for="hb${k}">${esc(b[0])}</label><small>${b[1]} мин</small></h3><p>${esc(b[2])}</p></div></li>`).join("");
+ $("hBlocks").innerHTML=D.bl.map((b,k)=>`<li class="blk${r.b[k]?" done":""}"><input type="checkbox" id="hb${k}" data-k="${k}" ${r.b[k]?"checked":""} aria-label="${esc(b[0])}"><div><h3><label for="hb${k}">${esc(b[0])}</label><small>${IC("clock")}${b[1]} мин</small></h3><p>${esc(b[2])}</p></div></li>`).join("");
  const note=$("hNote"),td=hDoneToday();
  if(hIsDone(hv)){note.hidden=false;note.className="note ok";note.textContent=(hv===HN_DAYS-1?"Курс пройден целиком. Возвращайся к любой песне и играй её по-своему.":"День закрыт. "+(td?"На сегодня достаточно, завтра следующий.":"")).trim()}
  else if(td&&hv===hCur()){note.hidden=false;note.className="note";note.textContent="Сегодняшний день уже закрыт. Можно и этот, но лучше по чуть-чуть каждый день."}
  else note.hidden=true;
  const s=D.w.song,q=encodeURIComponent(s.a+" "+s.n);
- $("hSong").innerHTML=`Песня недели: <b>${esc(s.a)} — «${esc(s.n)}»</b>. ${esc(s.x)}`+(s.a.startsWith("пример")?"":` <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Послушать</a>`);
+ $("hSong").innerHTML=`${IC("music")}<b>${esc(s.a)} — «${esc(s.n)}»</b>. ${esc(s.x)}`+(s.a.startsWith("пример")?"":` <a class="lnk" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener" aria-label="Послушать">${IC("headphones")}</a>`);
  $("hPrev").disabled=hv===0;$("hNext").disabled=hv===HN_DAYS-1;
  hLoad(D.mel,D.bpm);
 }
 function hRenderWeeks(){
- $("hWeeks").innerHTML=HW.map((w,wi)=>`<div class="wk"><h3>Неделя ${wi+1}. ${esc(w.t)} <span>· ${esc(w.song.n)}</span></h3><div class="dots">${[0,1,2,3,4,5,6].map(d=>{const i=wi*7+d,r=HS[i],p=r&&r.b&&r.b.some(Boolean);return `<button type="button" data-i="${i}" class="${hIsDone(i)?"d":p?"p":""}${i===hv?" cur":""}" aria-label="День ${i+1}">${i+1}</button>`}).join("")}</div></div>`).join("");
+ $("hWeeks").innerHTML=HW.map((w,wi)=>`<div class="wk"><h3><b>${wi+1}. ${esc(w.t)}</b><span>${esc(w.song.n)}</span></h3><div class="dots">${[0,1,2,3,4,5,6].map(d=>{const i=wi*7+d,r=HS[i],p=r&&r.b&&r.b.some(Boolean);return `<button type="button" data-i="${i}" class="${hIsDone(i)?"d":p?"p":""}${i===hv?" cur":""}" aria-label="День ${i+1}">${i+1}</button>`}).join("")}</div></div>`).join("");
 }
 function hRenderAll(){hRenderStats();hRenderDay();hRenderWeeks()}
 
@@ -959,7 +1068,7 @@ function hLoad(src,bpm){
  $("hLoop").checked=src==="ost";
  document.querySelectorAll("#hSrc button").forEach(b=>{const on=b.dataset.s===src;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});
  $("hmTitle").textContent=m.n;
- hChips();hMsg(src==="ost"?"Подложка для импровизации: включи «По кругу» и играй сверху.":"Нажми «Слушать», «По подсказке» или «На слух».");
+ hChips();hMsg(src==="ost"?"Подложка для импровизации: включи «По кругу» и играй сверху.":"Нажми ▶ чтобы послушать, «Подсказка» или «На слух», чтобы сыграть.");
 }
 function hChips(hide){
  $("hChips").innerHTML=HM.ph.map((p,pi)=>`<div class="ph" data-p="${pi}">${p.map(()=>"").join("")}</div>`).join("");
@@ -1003,9 +1112,9 @@ function hEndPlay(){
  const f=hOnEnd;hOnEnd=null;if(f)f();
 }
 function hButtons(){
- $("hListen").textContent=hMode==="listen"?"■ Стоп":"▶ Слушать";
- $("hFollow").textContent=hMode==="follow"?"■ Стоп":"По подсказке";
- $("hEar").textContent=hMode==="ear"?"■ Стоп":"На слух";
+ $("hListen").innerHTML=IC(hMode==="listen"?"stop":"play");
+ $("hFollow").innerHTML=hMode==="follow"?IC("stop")+"Стоп":IC("hand")+"Подсказка";
+ $("hEar").innerHTML=hMode==="ear"?IC("stop")+"Стоп":IC("ear")+"На слух";
  $("hAgain").hidden=hMode!=="ear";
 }
 function hClear(){document.querySelectorAll("#hPad .nx,#hPad .hint").forEach(e=>e.classList.remove("nx","hint"));document.querySelectorAll("#hChips span").forEach(c=>c.classList.remove("now","ok","err"));document.querySelectorAll("#hChips .ph").forEach(p=>p.classList.remove("cur"))}
@@ -1019,7 +1128,7 @@ function hStop(){
 function hListen(){
  if(hMode==="listen"){hStop();hMsg("Остановлено.");return}
  hStop();hMode="listen";hButtons();hMsg(hSrc==="ost"?"Играй сверху, пока звучит подложка.":"Слушай и следи за номерами.");
- hStartPlay(HM.flat,true,true,()=>{hMode=null;hButtons();hMsg("Готово. Теперь твоя очередь: «По подсказке» или «На слух».")});
+ hStartPlay(HM.flat,true,true,()=>{hMode=null;hButtons();hMsg("Готово. Теперь твоя очередь: «Подсказка» или «На слух».")});
 }
 // По подсказке: мигает следующая нота, играешь в своём темпе
 function hFollowMark(){
@@ -1110,10 +1219,11 @@ if(APP){
  try{const r=JSON.parse(localStorage.getItem(RK)||"{}");$("rOn").checked=!!r.on;if(r.time)$("rTime").value=r.time}catch(e){}
  const saveR=()=>{try{localStorage.setItem(RK,JSON.stringify({on:$("rOn").checked,time:$("rTime").value||"19:00"}))}catch(e){}sendRemind()};
  $("rOn").addEventListener("change",saveR);$("rTime").addEventListener("change",saveR);
- window.remindStatus=ok=>{if(!ok&&$("rOn").checked){$("rOn").checked=false;try{localStorage.setItem(RK,JSON.stringify({on:false,time:$("rTime").value}))}catch(e){}$("rNote").textContent="Уведомления запрещены. Разреши их в Настройках iPhone → Барабаны → Уведомления и включи снова."}};
+ window.remindStatus=ok=>{if(!ok&&$("rOn").checked){$("rOn").checked=false;try{localStorage.setItem(RK,JSON.stringify({on:false,time:$("rTime").value}))}catch(e){}$("rNote").textContent="Уведомления запрещены. Разреши их в Настройках iPhone → Музыка каждый день → Уведомления и включи снова."}};
  sendRemind();
 }
 route();
+{const sp=$("splash");let seen=0;try{seen=sessionStorage.getItem("splash")}catch(e){}if(APP||seen)sp.remove();else{try{sessionStorage.setItem("splash","1")}catch(e){}setTimeout(()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),500)},900)}}
 /* offline */
 if(!APP&&"serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }

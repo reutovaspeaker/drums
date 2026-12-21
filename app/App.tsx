@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AppState, Share, StyleSheet, Text, View } from 'react-native';
+import { AppState, Image, Share, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { setAudioModeAsync } from 'expo-audio';
 import { useKeepAwake } from 'expo-keep-awake';
@@ -88,7 +88,7 @@ export default function App() {
     const granted = await PadMidi.requestNotifications().catch(() => false);
     if (granted) {
       const [h, m] = time.split(':').map((x) => parseInt(x, 10));
-      PadMidi.scheduleReminders(h || 0, m || 0, 'Барабаны', 'Может, потренируемся?', skipToday);
+      PadMidi.scheduleReminders(h || 0, m || 0, 'Музыка каждый день', 'Может, потренируемся?', skipToday);
     }
     web.current?.injectJavaScript(`window.remindStatus&&window.remindStatus(${granted ? 'true' : 'false'});true;`);
   }
@@ -170,7 +170,8 @@ export default function App() {
       )}
       {!ready && (
         <View style={styles.overlay} pointerEvents="none">
-          <Text style={styles.title}>Барабаны</Text>
+          <Image source={require('./assets/splash-icon.png')} style={styles.logo} />
+          <Text style={styles.title}>Музыка каждый день</Text>
           {diag.map((d, i) => (
             <Text key={i} style={styles.diag}>
               {d}
@@ -183,16 +184,17 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#c8102e' },
+  root: { flex: 1, backgroundColor: '#1d1a1f' },
   web: { flex: 1, backgroundColor: '#faf8f5' },
   gtr: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#0e6b58' },
   overlay: {
     position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-    backgroundColor: '#c8102e',
+    backgroundColor: '#1d1a1f',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
   },
-  title: { color: '#fff', fontSize: 34, fontWeight: '800', marginBottom: 16 },
+  logo: { width: 200, height: 200, marginBottom: 8 },
+  title: { color: '#fff', fontSize: 28, fontWeight: '800', marginBottom: 16, textAlign: 'center' },
   diag: { color: '#fff', fontSize: 15, textAlign: 'center', marginTop: 6 },
 });

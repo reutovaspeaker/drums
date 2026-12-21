@@ -1,14 +1,16 @@
 {
   "expo": {
-    "name": "Барабаны",
+    "name": "Музыка каждый день",
     "slug": "barabany",
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#c8102e",
+    "backgroundColor": "#1d1a1f",
     "splash": {
-      "backgroundColor": "#c8102e"
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1d1a1f"
     },
     "ios": {
       "bundleIdentifier": "com.reutovaspeaker.barabany",
